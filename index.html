@@ -86,28 +86,97 @@ dialog{max-height:88vh;overflow:auto}
 @media(max-width:700px){nav{display:none}.bar{flex-wrap:wrap;height:auto;padding:8px 20px;gap:8px}#q{order:5;width:100%}.hero .tx{padding:20px}.dl{grid-template-columns:1fr}.dl .poster{max-width:140px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
+<style>
+:root:not([data-theme="light"]){--bg:#0a0612;--surface:#150e24;--ink:#f4efff;--mute:#a79bc4;--line:#2a1d45;--pri:#9b74ff;--pop:#c8ff3d;--on:#12062e;--onpop:#1a2300}
+:root[data-theme="light"]{--bg:#f6f3ff;--surface:#fff;--ink:#1a1033;--mute:#675d85;--line:#ddd5f5;--pri:#6d2df0;--pop:#a8e000;--on:#fff;--onpop:#1a2300}
+h1{font:800 clamp(28px,4vw,40px)/1.1 var(--hd);margin:28px 0 16px}
+h1 small{font:500 14px var(--bd);color:var(--mute);display:block;margin-top:4px}
+header{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.bar{max-width:1320px}
+nav a.on{color:var(--ink);box-shadow:inset 0 -2px var(--pop)}
+.hero{height:clamp(440px,74vh,640px);margin:0;border-radius:0;display:block;min-height:0;overflow:hidden;background:var(--bg)}
+.sl{position:absolute;inset:0;background:center 20%/cover no-repeat;opacity:0;transition:opacity .8s ease;pointer-events:none}
+.sl.on{opacity:1;pointer-events:auto}
+.sl::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,6,18,.95),rgba(10,6,18,.5) 50%,transparent),linear-gradient(0deg,var(--bg),transparent 40%)}
+.sl .tx{position:absolute;z-index:1;left:max(20px,calc((100% - 1180px)/2 + 20px));right:20px;bottom:70px;max-width:620px;padding:0;background:none;display:block;color:#fff}
+.meta{color:#d8cdf2;margin:0 0 8px;font-weight:500}
+.dots{position:absolute;z-index:2;bottom:28px;left:max(20px,calc((100% - 1180px)/2 + 20px));display:flex;gap:8px}
+.dots button{width:30px;height:4px;border:0;border-radius:2px;background:rgba(255,255,255,.35);padding:0}
+.dots button.on{background:var(--pop)}
+.rh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.rh h2{margin:0}.rh a{color:var(--pri);font-weight:700;font-size:14px}
+.row{grid-auto-columns:minmax(150px,190px);gap:16px;scroll-snap-type:x proximity;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}.row>*{scroll-snap-align:start}
+.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.poster{transition:transform .25s ease,box-shadow .25s ease}
+@media(hover:hover){.card:hover .poster{transform:translateY(-4px) scale(1.03);box-shadow:0 14px 30px rgba(0,0,0,.55)}.card:hover h3{color:var(--pop)}}
+.card h3{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.t10{grid-auto-columns:minmax(210px,250px)}
+.card.t{display:flex;align-items:flex-end}
+.num{font:800 clamp(90px,12vw,130px)/.8 var(--hd);color:transparent;-webkit-text-stroke:2px var(--pop);margin-right:-18px;position:relative;z-index:0}
+.tp{width:150px;flex:none;position:relative;z-index:1}
+.fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.fl select{width:100%;padding:10px;appearance:auto}
+.chips button{transition:background .2s}
+#dsent,#xsent{height:1px}
+.tabs{display:none}
+@media(max-width:700px){
+.tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs a{flex:1;text-align:center;font-size:12px;padding:8px 2px;color:var(--mute)}
+.tabs a.on{color:var(--pop);font-weight:700}
+body{padding-bottom:70px}
+.hero{height:520px}.sl .tx{bottom:56px}
+.num{font-size:96px}.t10{grid-auto-columns:minmax(190px,210px)}.tp{width:120px}
+.row{grid-auto-columns:minmax(130px,150px)}
+}
+@media (prefers-reduced-motion:reduce){.sl,.poster{transition:none}}
+</style>
 </head>
 <body>
 <header><div class="wrap bar">
-<a class="logo" href="#top"><b>YP</b>Donghua</a>
-<nav><a href="#updates">Updates</a><a href="#schedule">Schedule</a><a href="#catalog">Catalog</a><a href="#watchlist">Watchlist (<span id="wc">0</span>)</a></nav>
+<a class="logo" href="#/"><b>YP</b>Donghua</a>
+<nav><a href="#/" data-nav="home">Home</a><a href="#/donghua" data-nav="donghua">Donghua</a><a href="#/discover" data-nav="discover">Discover</a><a href="#/schedule" data-nav="schedule">Schedule</a><a href="#/mylist" data-nav="mylist">My List (<span id="wc">0</span>)</a></nav>
 <span class="sp"></span>
 <input id="q" type="search" placeholder="Search series" aria-label="Search series">
 <button class="ib" id="th">Theme</button>
 <button class="ib" id="ad" hidden>Admin</button>
 <button class="ib" id="au">Sign in</button>
 </div></header>
+<div class="tabs"><a href="#/" data-nav="home">Home</a><a href="#/donghua" data-nav="donghua">Donghua</a><a href="#/discover" data-nav="discover">Discover</a><a href="#/schedule" data-nav="schedule">Schedule</a><a href="#/mylist" data-nav="mylist">My List</a></div>
 
-<main class="wrap" id="top">
+<main id="top">
+<div class="view" id="v-home">
 <div class="hero" id="hero"></div>
-<section id="hist" hidden><h2>Continue watching</h2><div class="row" id="hrow"></div></section>
-<section id="updates"><h2>Recently updated <small>Airing now</small></h2><div class="row" id="recent"></div></section>
-<section id="schedule"><h2>Schedule <small id="tz"></small></h2><div class="days" id="days"></div><div class="list" id="sched"></div></section>
-<section><h2>Hot this week</h2><div class="hot" id="hot"></div></section>
-<section id="catalog"><h2>Catalog</h2><div class="chips" id="chips"></div><div class="grid" id="cat"></div><button class="btn p more" id="more" hidden>Load more</button></section>
-<section id="watchlist"><h2>Your watchlist</h2><div class="grid" id="wl"></div></section>
+<div class="wrap">
+<section id="hist" hidden><div class="rh"><h2>Continue watching</h2></div><div class="row" id="hrow"></div></section>
+<section><div class="rh"><h2>Top 10 Donghua Today</h2></div><div class="row t10" id="top10"></div></section>
+<section><div class="rh"><h2>Trending Donghua</h2><a href="#/donghua">View all</a></div><div class="row" id="trend"></div></section>
+<section id="updates"><div class="rh"><h2>Recently Updated Episodes</h2></div><div class="row" id="recent"></div></section>
+<section><div class="rh"><h2>Popular Donghua</h2><a href="#/discover">Discover</a></div><div class="row" id="pop"></div></section>
+<section><div class="rh"><h2>New Releases</h2></div><div class="row" id="newr"></div></section>
+<section><div class="rh"><h2>Upcoming Donghua</h2></div><div class="row" id="soon"></div></section>
 <section><div class="comm"><div><h2 style="margin:0">Get episodes in your app</h2><p>Join the community channel and hear about every new episode.</p></div>
 <div><a class="btn" id="tg" href="#">Telegram</a> <a class="btn" id="wa" href="#" style="background:var(--on);color:var(--ink)">WhatsApp</a></div></div></section>
+</div></div>
+
+<div class="view wrap" id="v-donghua" hidden><h1>Donghua</h1><div class="chips" id="dtabs"></div><div class="grid" id="dgrid"></div><div id="dsent"></div></div>
+
+<div class="view wrap" id="v-discover" hidden><h1>Discover</h1>
+<div class="fl">
+<select class="ib" id="fg" aria-label="Genre"></select>
+<select class="ib" id="fy" aria-label="Release year"></select>
+<select class="ib" id="fs" aria-label="Status"><option value="">Any status</option><option value="RELEASING">Ongoing</option><option value="FINISHED">Completed</option><option value="NOT_YET_RELEASED">Upcoming</option></select>
+<select class="ib" id="fo" aria-label="Sort by"><option value="POPULARITY_DESC">Popularity</option><option value="TRENDING_DESC">Trending</option><option value="SCORE_DESC">Rating</option><option value="START_DATE_DESC">Newest</option></select>
+<select class="ib" id="fr" aria-label="Minimum rating"><option value="">Any rating</option><option value="60">Above 6.0</option><option value="70">Above 7.0</option><option value="80">Above 8.0</option></select>
+<select class="ib" id="fe" aria-label="Episode availability"><option value="">All titles</option><option value="site">Watchable on this site</option></select>
+<button class="ib" id="fx" type="button">Clear</button>
+</div>
+<div class="chips" id="dtags"></div><div class="msg" id="dcount" role="status"></div>
+<div class="grid" id="xgrid"></div><div id="xsent"></div></div>
+
+<div class="view wrap" id="v-schedule" hidden><h1>Schedule <small id="tz"></small></h1><div class="days" id="days"></div><div class="list" id="sched"></div></div>
+
+<div class="view wrap" id="v-mylist" hidden><h1>My List</h1><div class="grid" id="wl"></div></div>
 </main>
 
 <footer><div class="wrap">YvngProf Donghua is an independent guide. It does not host or store any video files. Series data and artwork come from AniList and belong to their respective owners.<br>© 2026 YvngProf Donghua. All rights reserved.</div></footer>
@@ -168,7 +237,7 @@ var CONFIG={
 /* ================================================== */
 var GENRES=["All","Action","Fantasy","Adventure","Comedy","Romance","Sci-Fi","Mystery","Supernatural"];
 var DN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-var Q="query($p:Int,$s:[MediaSort],$q:String,$g:String,$st:MediaStatus){Page(page:$p,perPage:24){pageInfo{hasNextPage}media(type:ANIME,countryOfOrigin:CN,isAdult:false,sort:$s,search:$q,genre:$g,status:$st){id title{romaji english}coverImage{large extraLarge}bannerImage genres description(asHtml:false)averageScore episodes siteUrl streamingEpisodes{title url site}externalLinks{url site type}nextAiringEpisode{episode airingAt}}}}";
+var Q="query($p:Int,$s:[MediaSort],$q:String,$g:String,$st:MediaStatus,$y:Int,$t:[String],$sc:Int){Page(page:$p,perPage:24){pageInfo{hasNextPage total}media(type:ANIME,countryOfOrigin:CN,isAdult:false,sort:$s,search:$q,genre:$g,status:$st,seasonYear:$y,tag_in:$t,averageScore_greater:$sc){id title{romaji english}coverImage{large extraLarge}bannerImage genres description(asHtml:false)averageScore episodes status startDate{year} siteUrl streamingEpisodes{title url site}externalLinks{url site type}nextAiringEpisode{episode airingAt}}}}";
 var $=function(i){return document.getElementById(i)};
 var cache={},wl=[],user=null,sb=null,cur=(new Date().getDay()+6)%7,gf="All",qs="",page=1,airing=[];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -179,8 +248,7 @@ function api(v){var k=JSON.stringify(v);if(cache[k])return Promise.resolve(cache
   return fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({query:Q,variables:v})})
   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
   .then(function(j){if(j.errors)throw new Error(j.errors[0].message);cache[k]=j.data.Page;return j.data.Page})}
-function fail(el,fn){el.innerHTML='<div class="empty">Could not load data. Check your connection and <button class="ib" id="rt">try again</button>.</div>';$("rt").onclick=fn}
-function card(m,badge){var e=latest(m);return'<button class="card" data-id="'+m.id+'"><div class="poster" style="background-image:url(\''+esc(m.coverImage.large)+'\')">'+(badge&&e?'<span class="badge">EP '+e+'</span>':'')+'</div><h3>'+esc(title(m))+'</h3><span>'+esc((m.genres||[])[0]||"Donghua")+'</span></button>'}
+function fail(el,fn){el.innerHTML='<div class="empty">Could not load data. Check your connection and <button class="ib" id="rt">try again</button>.</div>';el.querySelector("button").onclick=fn}
 function item(m,r){return'<button class="item" data-id="'+m.id+'"><div class="mini" style="background-image:url(\''+esc(m.coverImage.large)+'\')"></div><div><b>'+esc(title(m))+'</b><small>'+(latest(m)?'Latest EP '+latest(m):'Airing')+'</small></div><span class="t">'+esc(r)+'</span></button>'}
 function store(m){return{id:m.id,t:title(m),c:m.coverImage.large}}
 /* ---- watchlist ---- */
@@ -192,21 +260,50 @@ function toggle(m){var s=store(m);
   else{wl.push(s);if(sb&&user)sb.from("watchlist").upsert({user_id:user.id,media_id:s.id,title:s.t,cover:s.c}).then(function(){})}
   saveLocal();wlr()}
 function wlr(){$("wc").textContent=wl.length;$("wl").innerHTML=wl.length?wl.map(function(s){return'<button class="card" data-id="'+s.id+'"><div class="poster" style="background-image:url(\''+esc(s.c)+'\')"></div><h3>'+esc(s.t)+'</h3></button>'}).join(""):'<div class="empty">Nothing saved yet. Open a series and choose Add to watchlist.</div>'}
-/* ---- sections ---- */
-function hero(){api({p:1,s:["TRENDING_DESC"],st:"RELEASING"}).then(function(d){var m=d.media[0];if(!m)return;
-  $("hero").style.backgroundImage="url('"+(m.bannerImage||m.coverImage.extraLarge)+"')";
-  $("hero").innerHTML='<div class="tx"><div class="tags"><span class="tag">Trending now</span>'+(m.genres||[]).slice(0,3).map(function(g){return'<span class="tag">'+esc(g)+'</span>'}).join("")+'</div><h1>'+esc(title(m))+'</h1><p>'+esc(clean(m.description))+'</p><div><button class="btn" data-id="'+m.id+'">Watch Now</button><button class="btn g" data-add="'+m.id+'">Add to watchlist</button></div></div>';
-  window._h=m}).catch(function(){fail($("hero"),hero)})}
+/* ---- views, home rows, browse and discover ---- */
+var VIEWS=["home","donghua","discover","schedule","mylist"],loaded={},lastV="",hs=[],hi=0,ht,tags=[],G1,G2,dtab="TRENDING_DESC";
+var GEN=["Action","Adventure","Comedy","Drama","Fantasy","Horror","Mystery","Psychological","Romance","Sci-Fi","Slice of Life","Sports","Supernatural","Thriller"];
+var TAGS=["Cultivation","Xianxia","Xuanhuan","Wuxia","Martial Arts","genre:Fantasy"];
+function card(m,badge){var e=latest(m),sc=m.averageScore?" · ★ "+(m.averageScore/10).toFixed(1):"";return'<button class="card" data-id="'+m.id+'"><div class="poster" style="background-image:url(\''+esc(m.coverImage.large)+'\')">'+(badge&&e?'<span class="badge">EP '+e+'</span>':'')+'</div><h3>'+esc(title(m))+'</h3><span>'+esc((m.genres||[])[0]||"Donghua")+sc+'</span></button>'}
+function top(m,i){return'<button class="card t" data-id="'+m.id+'"><b class="num">'+(i+1)+'</b><div class="tp"><div class="poster" style="background-image:url(\''+esc(m.coverImage.large)+'\')"></div><h3>'+esc(title(m))+'</h3></div></button>'}
+function row(id,v,fn,n){api(v).then(function(d){var l=d.media.slice(0,n||24);$(id).innerHTML=l.length?(fn?l.map(fn):l.map(function(m){return card(m)})).join(""):'<div class="empty">Nothing here yet.</div>'}).catch(function(){fail($(id),function(){row(id,v,fn,n)})})}
+function hero(){api({p:1,s:["TRENDING_DESC"],st:"RELEASING"}).then(function(d){hs=d.media.slice(0,5);if(!hs.length){$("hero").innerHTML="";return}
+  $("hero").innerHTML=hs.map(function(m,i){var y=m.startDate&&m.startDate.year;return'<div class="sl'+(i?'':' on')+'" style="background-image:url(\''+esc(m.bannerImage||m.coverImage.extraLarge)+'\')"><div class="tx"><div class="tags"><span class="tag">Featured</span>'+(m.genres||[]).slice(0,3).map(function(g){return'<span class="tag">'+esc(g)+'</span>'}).join("")+'</div><h1>'+esc(title(m))+'</h1><div class="meta">'+[y,m.averageScore?"★ "+(m.averageScore/10).toFixed(1):"",latest(m)?"EP "+latest(m):""].filter(Boolean).join(" · ")+'</div><p>'+esc(clean(m.description))+'</p><div><button class="btn" data-id="'+m.id+'">Watch Now</button><button class="btn g" data-ladd="'+m.id+'">'+(has(m.id)?"✓ In My List":"+ My List")+'</button></div></div></div>'}).join("")+'<div class="dots">'+hs.map(function(_,i){return'<button data-hd="'+i+'" aria-label="Slide '+(i+1)+'"'+(i?'':' class="on"')+'></button>'}).join("")+'</div>';
+  clearInterval(ht);ht=setInterval(function(){hgo(hi+1)},7000)}).catch(function(){fail($("hero"),hero)})}
+function hgo(i){hi=(i+hs.length)%hs.length;[].forEach.call(document.querySelectorAll("#hero .sl"),function(s,j){s.classList.toggle("on",j===hi)});[].forEach.call(document.querySelectorAll("#hero .dots button"),function(s,j){s.classList.toggle("on",j===hi)})}
 function recent(){api({p:1,s:["UPDATED_AT_DESC"],st:"RELEASING"}).then(function(d){if(cms.eps.length)return;$("recent").innerHTML=d.media.map(function(m){return card(m,1)}).join("")}).catch(function(){fail($("recent"),recent)})}
-function hot(){api({p:1,s:["TRENDING_DESC"],st:"RELEASING"}).then(function(d){airing=d.media;$("hot").innerHTML=d.media.slice(0,5).map(function(m){return item(m,m.averageScore?m.averageScore+"%":"")}).join("");days()}).catch(function(){fail($("hot"),hot);fail($("sched"),hot)})}
+function homeInit(){hero();row("top10",{p:1,s:["TRENDING_DESC"],st:"RELEASING"},top,10);row("trend",{p:1,s:["TRENDING_DESC"]});recent();row("pop",{p:1,s:["POPULARITY_DESC"]});row("newr",{p:1,s:["START_DATE_DESC"],st:"RELEASING"});row("soon",{p:1,s:["POPULARITY_DESC"],st:"NOT_YET_RELEASED"})}
+function sched(){api({p:1,s:["TRENDING_DESC"],st:"RELEASING"}).then(function(d){airing=d.media;days()}).catch(function(){fail($("sched"),sched)})}
 function days(){$("days").innerHTML=DN.map(function(n,i){return'<button data-day="'+i+'" aria-pressed="'+(i===cur)+'">'+n+'</button>'}).join("");
-  var l=airing.filter(function(m){return m.nextAiringEpisode&&((new Date(m.nextAiringEpisode.airingAt*1000).getDay()+6)%7)===cur}).sort(function(a,b){return a.nextAiringEpisode.airingAt%86400-b.nextAiringEpisode.airingAt%86400});
+  var l=airing.filter(function(m){return m.nextAiringEpisode&&((new Date(m.nextAiringEpisode.airingAt*1000).getDay()+6)%7)===cur}).sort(function(a,b){return a.nextAiringEpisode.airingAt-b.nextAiringEpisode.airingAt});
   $("sched").innerHTML=l.length?l.map(function(m){var d=new Date(m.nextAiringEpisode.airingAt*1000);return item(m,"EP "+m.nextAiringEpisode.episode+" · "+d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}))}).join(""):'<div class="empty">No releases listed for this day. Pick another day above.</div>'}
-function chips(){$("chips").innerHTML=GENRES.map(function(g){return'<button data-g="'+g+'" aria-pressed="'+(g===gf)+'">'+g+'</button>'}).join("")}
-function cat(reset){if(reset){page=1;$("cat").innerHTML=""}
-  var v={p:page,s:[qs?"SEARCH_MATCH":"POPULARITY_DESC"]};if(qs)v.q=qs;if(gf!=="All")v.g=gf;
-  api(v).then(function(d){if(!d.media.length&&page===1){$("cat").innerHTML='<div class="empty">No series match. Clear the search or choose another genre.</div>'}
-    $("cat").insertAdjacentHTML("beforeend",d.media.map(function(m){return card(m)}).join(""));$("more").hidden=!d.pageInfo.hasNextPage}).catch(function(){fail($("cat"),function(){cat(1)})})}
+function Grid(gid,sid,vars,tot){var g={p:1,t:0,loading:false,done:false,skip:null};
+  g.reset=function(){g.t++;g.p=1;g.done=false;g.loading=false;$(gid).innerHTML="";g.more()};
+  g.more=function(){if(g.loading||g.done||(g.skip&&g.skip()))return;g.loading=true;var t=g.t,v=vars();v.p=g.p;
+    api(v).then(function(d){if(t!==g.t)return;var el=$(gid);if(g.p===1&&tot)tot(d.pageInfo.total);
+      if(g.p===1&&!d.media.length)el.innerHTML='<div class="empty">No donghua match these filters. Try removing one.</div>';
+      el.insertAdjacentHTML("beforeend",d.media.map(function(m){return card(m)}).join(""));g.done=!d.pageInfo.hasNextPage;g.p++;g.loading=false;
+      setTimeout(function(){var s=$(sid);if(s.offsetParent&&s.getBoundingClientRect().top<innerHeight+500)g.more()},60)}).catch(function(){if(t!==g.t)return;g.loading=false;if(g.p===1)fail($(gid),g.reset)})};
+  new IntersectionObserver(function(en){if(en[0].isIntersecting)g.more()},{rootMargin:"600px"}).observe($(sid));return g}
+function fvars(){var v={s:[qs?"SEARCH_MATCH":$("fo").value]};if(qs)v.q=qs;if($("fg").value)v.g=$("fg").value;if($("fy").value)v.y=+$("fy").value;if($("fs").value)v.st=$("fs").value;if($("fr").value)v.sc=+$("fr").value;if(tags.length)v.t=tags;return v}
+function xrun(){if($("fe").value==="site"){var l=(cache.cms?cache.cms.media:[]).filter(function(m){return m.episodes&&(!qs||title(m).toLowerCase().indexOf(qs.toLowerCase())>=0)&&(!$("fg").value||(m.genres||[]).indexOf($("fg").value)>=0)});
+  $("xgrid").innerHTML=l.length?l.map(function(m){return card(m,1)}).join(""):'<div class="empty">No episodes are published on this site yet.</div>';$("dcount").textContent=l.length+" available to watch here";return}
+  G2.reset()}
+function tagChips(){$("dtags").innerHTML=TAGS.map(function(t){var g=t.indexOf("genre:")===0,n=g?t.slice(6):t,on=g?$("fg").value===n:tags.indexOf(n)>=0;return'<button data-tag="'+esc(t)+'" aria-pressed="'+on+'">'+esc(n)+'</button>'}).join("")}
+function toggleTag(t){if(t.indexOf("genre:")===0){var n=t.slice(6);$("fg").value=$("fg").value===n?"":n}else{var i=tags.indexOf(t);if(i<0)tags.push(t);else tags.splice(i,1)}tagChips();xrun()}
+function dtabs(){$("dtabs").innerHTML=[["TRENDING_DESC","Trending"],["POPULARITY_DESC","Popular"],["START_DATE_DESC","Newest"],["SCORE_DESC","Top rated"]].map(function(t){return'<button data-tab="'+t[0]+'" aria-pressed="'+(t[0]===dtab)+'">'+t[1]+'</button>'}).join("")}
+function initFilters(){$("fg").innerHTML='<option value="">All genres</option>'+GEN.map(function(g){return'<option>'+g+'</option>'}).join("");
+  var y='<option value="">Any year</option>';for(var i=new Date().getFullYear()+1;i>=2005;i--)y+='<option>'+i+'</option>';$("fy").innerHTML=y;
+  ["fg","fy","fs","fo","fr","fe"].forEach(function(i){$(i).onchange=function(){tagChips();xrun()}});
+  $("fx").onclick=function(){["fg","fy","fs","fr","fe"].forEach(function(i){$(i).value=""});$("fo").value="POPULARITY_DESC";tags=[];qs="";$("q").value="";tagChips();xrun()};
+  G1=Grid("dgrid","dsent",function(){return{s:[dtab]}});
+  G2=Grid("xgrid","xsent",fvars,function(n){$("dcount").textContent=n+" donghua found"});G2.skip=function(){return $("fe").value==="site"};
+  dtabs();tagChips()}
+function showView(){var v=location.hash.replace(/^#\/?/,"")||"home";if(VIEWS.indexOf(v)<0)v="home";
+  VIEWS.forEach(function(x){$("v-"+x).hidden=x!==v});
+  [].forEach.call(document.querySelectorAll("[data-nav]"),function(a){a.classList.toggle("on",a.dataset.nav===v)});
+  if(v!==lastV){lastV=v;window.scrollTo(0,0)}
+  if(!loaded[v]){loaded[v]=1;({home:homeInit,donghua:function(){G1.reset()},discover:xrun,schedule:sched,mylist:wlr})[v]()}}
 function openSeries(id){id=+id;var m=null;Object.keys(cache).forEach(function(k){cache[k].media.forEach(function(x){if(x.id===id)m=x})});
   if(!m){var w=wl.filter(function(x){return x.id===id})[0];if(!w)return;m={id:w.id,title:{romaji:w.t},coverImage:{large:w.c},genres:[],description:""}}
   var on=has(id),nx=m.nextAiringEpisode;
@@ -269,7 +366,7 @@ function hist(){var h=[];try{h=JSON.parse(localStorage.getItem("hist")||"[]")}ca
 function saveHist(s,n){var h=[];try{h=JSON.parse(localStorage.getItem("hist")||"[]")}catch(e){}
   h=h.filter(function(x){return x.id!==s.id});h.unshift({id:s.id,n:n,t:s.title,c:s.cover});try{localStorage.setItem("hist",JSON.stringify(h.slice(0,20)))}catch(e){}}
 function route(){var r=/^#\/watch\/(\d+)\/(\d+)$/.exec(location.hash),w=$("wv");
-  if(!r){w.hidden=true;w.innerHTML="";document.body.style.overflow="";hist();return}
+  if(!r){w.hidden=true;w.innerHTML="";document.body.style.overflow="";hist();showView();return}
   var id=+r[1],n=+r[2],s=cms.series.filter(function(x){return x.id===id})[0],
   es=cms.eps.filter(function(x){return x.series_id===id}).sort(function(a,b){return a.number-b.number}),
   e=es.filter(function(x){return x.number===n})[0];
@@ -308,18 +405,19 @@ $("af").onsubmit=function(e){e.preventDefault();var m=$("am");
     if(mode==="up"&&!r.data.session){m.textContent="Check your email to confirm your account, then sign in.";return}
     $("adlg").close();user=r.data.session.user;authUI();sync()})};
 /* ---- events ---- */
-document.addEventListener("click",function(e){var t=e.target.closest("[data-id],[data-add],[data-day],[data-g]");if(!t)return;
-  if(t.dataset.add){if(window._h)toggle(window._h);return}
+document.addEventListener("click",function(e){var t=e.target.closest("[data-id],[data-ladd],[data-day],[data-hd],[data-tab],[data-tag]");if(!t)return;
+  if(t.dataset.ladd){var m=findM(+t.dataset.ladd);if(m){toggle(m);t.textContent=has(m.id)?"✓ In My List":"+ My List"}return}
   if(t.dataset.day){cur=+t.dataset.day;days();return}
-  if(t.dataset.g){gf=t.dataset.g;chips();cat(1);return}
+  if(t.dataset.hd){hgo(+t.dataset.hd);return}
+  if(t.dataset.tab){dtab=t.dataset.tab;dtabs();G1.reset();return}
+  if(t.dataset.tag){toggleTag(t.dataset.tag);return}
   openSeries(t.dataset.id)});
 $("dlg").addEventListener("click",function(e){if(e.target===$("dlg"))$("dlg").close()});
-$("more").onclick=function(){page++;cat()};
-var tm;$("q").oninput=function(e){clearTimeout(tm);tm=setTimeout(function(){qs=e.target.value.trim();cat(1);if(qs)location.hash="catalog"},350)};
-$("th").onclick=function(){var d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dark?"light":"dark"};
+var tm;$("q").oninput=function(e){clearTimeout(tm);tm=setTimeout(function(){qs=e.target.value.trim();if(location.hash==="#/discover")xrun();else{loaded.discover=0;location.hash="#/discover"}},400)};
+$("th").onclick=function(){var d=document.documentElement;d.dataset.theme=d.dataset.theme==="light"?"dark":"light"};
 $("tg").href=CONFIG.TELEGRAM;$("wa").href=CONFIG.WHATSAPP;
-$("tz").textContent="Times shown in your local time ("+Intl.DateTimeFormat().resolvedOptions().timeZone+")";
-loadLocal();wlr();chips();initAuth();hero();recent();hot();cat(1);hist();route();
+$("tz").textContent="Times in your local time ("+Intl.DateTimeFormat().resolvedOptions().timeZone+")";
+loadLocal();wlr();initFilters();initAuth();hist();route();
 </script>
 </body>
 </html>
