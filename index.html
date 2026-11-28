@@ -7,7 +7,7 @@
 <meta name="description" content="Track donghua releases, weekly schedules and series details with YvngProf Donghua.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%238b5cff'/><text x='50' y='68' font-size='52' font-weight='800' text-anchor='middle' fill='%23c8ff3d' font-family='Arial'>YP</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
 <style>
 :root{--bg:#f6f3ff;--surface:#fff;--ink:#1a1033;--mute:#675d85;--line:#ddd5f5;--pri:#6d2df0;--pop:#a8e000;--on:#fff;--onpop:#1a2300;
 --hd:'Bricolage Grotesque','Trebuchet MS',sans-serif;--bd:'Hanken Grotesk','Segoe UI',sans-serif}
@@ -73,10 +73,17 @@ dialog::backdrop{background:rgba(10,4,26,.7)}
 .dl{display:grid;grid-template-columns:150px 1fr;gap:20px;padding:22px}
 .dl h3{font:800 26px/1.1 var(--hd);margin:0 0 8px}
 .dl p{color:var(--mute);margin:12px 0;max-height:160px;overflow:auto}
+dialog{max-height:88vh;overflow:auto}
+#pl iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin:8px 0}
+.eps{margin:12px 0}
+.eps>.tags{margin-top:6px}
+.ep{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;margin-top:6px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.ep small{color:var(--mute);white-space:nowrap}
+.ep:hover{border-color:var(--pri)}
 .auth{padding:24px;display:grid;gap:12px}
 .auth h3{font:800 24px var(--hd);margin:0}
 .msg{color:var(--mute);font-size:14px;min-height:20px}
-@media(max-width:700px){nav{display:none}.bar{flex-wrap:wrap;height:auto;padding:8px 0;gap:8px}#q{order:5;width:100%}.hero .tx{padding:20px}.dl{grid-template-columns:1fr}.dl .poster{max-width:140px}}
+@media(max-width:700px){nav{display:none}.bar{flex-wrap:wrap;height:auto;padding:8px 20px;gap:8px}#q{order:5;width:100%}.hero .tx{padding:20px}.dl{grid-template-columns:1fr}.dl .poster{max-width:140px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -87,6 +94,7 @@ dialog::backdrop{background:rgba(10,4,26,.7)}
 <span class="sp"></span>
 <input id="q" type="search" placeholder="Search series" aria-label="Search series">
 <button class="ib" id="th">Theme</button>
+<button class="ib" id="ad" hidden>Admin</button>
 <button class="ib" id="au">Sign in</button>
 </div></header>
 
@@ -104,6 +112,26 @@ dialog::backdrop{background:rgba(10,4,26,.7)}
 <footer><div class="wrap">YvngProf Donghua is an independent guide. It does not host or store any video files. Series data and artwork come from AniList and belong to their respective owners.<br>© 2026 YvngProf Donghua. All rights reserved.</div></footer>
 
 <dialog id="dlg"><div class="dl" id="dc"></div></dialog>
+<dialog id="ddlg"><div class="auth">
+<h3>Admin</h3>
+<b>1. Add a series</b>
+<input id="asr" type="search" placeholder="Search a series to add">
+<div id="ares"></div>
+<b>2. Publish an episode</b>
+<form id="aform" style="display:grid;gap:10px">
+<select id="asel" class="ib" required></select>
+<input id="anum" type="number" min="1" placeholder="Episode number" required>
+<input id="ati" placeholder="Episode title (optional)">
+<input id="aurl" type="url" placeholder="Video link (YouTube, Vimeo, or direct .mp4)" required>
+<select id="aq" class="ib"><option>HD</option><option>4K</option><option>1080p</option></select>
+<button class="btn p" type="submit">Publish episode</button>
+<div class="msg" id="amsg" role="status">Only post videos you own or are licensed to show.</div>
+</form>
+<b>Recent episodes</b>
+<div id="aeps"></div>
+<button class="ib" id="dcl" type="button">Close</button>
+</div></dialog>
+<style>#pl video{width:100%;border-radius:10px;margin:8px 0}</style>
 <dialog id="adlg"><form class="auth" id="af" method="dialog">
 <h3 id="at">Sign in</h3>
 <input id="em" type="email" placeholder="Email" autocomplete="email" required>
@@ -117,15 +145,15 @@ dialog::backdrop{background:rgba(10,4,26,.7)}
 <script>
 /* ===== CONFIG: fill these in before deploying ===== */
 var CONFIG={
-  SUPABASE_URL:"",       // e.g. https://xxxx.supabase.co
-  SUPABASE_ANON_KEY:"",  // public anon key from Supabase > Project Settings > API
+  SUPABASE_URL:"https://udkixticwxunrmttktqu.supabase.co",       // e.g. https://xxxx.supabase.co
+  SUPABASE_ANON_KEY:"sb_publishable_A1vDCErh1zPOSxvAV_dEhw_aqYFXiO-",  // public anon key from Supabase > Project Settings > API
   TELEGRAM:"#",          // your Telegram channel link
   WHATSAPP:"#"           // your WhatsApp channel link
 };
 /* ================================================== */
 var GENRES=["All","Action","Fantasy","Adventure","Comedy","Romance","Sci-Fi","Mystery","Supernatural"];
 var DN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-var Q="query($p:Int,$s:[MediaSort],$q:String,$g:String,$st:MediaStatus){Page(page:$p,perPage:24){pageInfo{hasNextPage}media(type:ANIME,countryOfOrigin:CN,isAdult:false,sort:$s,search:$q,genre:$g,status:$st){id title{romaji english}coverImage{large extraLarge}bannerImage genres description(asHtml:false)averageScore episodes siteUrl nextAiringEpisode{episode airingAt}}}}";
+var Q="query($p:Int,$s:[MediaSort],$q:String,$g:String,$st:MediaStatus){Page(page:$p,perPage:24){pageInfo{hasNextPage}media(type:ANIME,countryOfOrigin:CN,isAdult:false,sort:$s,search:$q,genre:$g,status:$st){id title{romaji english}coverImage{large extraLarge}bannerImage genres description(asHtml:false)averageScore episodes siteUrl streamingEpisodes{title url site}externalLinks{url site type}nextAiringEpisode{episode airingAt}}}}";
 var $=function(i){return document.getElementById(i)};
 var cache={},wl=[],user=null,sb=null,cur=(new Date().getDay()+6)%7,gf="All",qs="",page=1,airing=[];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -152,9 +180,9 @@ function wlr(){$("wc").textContent=wl.length;$("wl").innerHTML=wl.length?wl.map(
 /* ---- sections ---- */
 function hero(){api({p:1,s:["TRENDING_DESC"],st:"RELEASING"}).then(function(d){var m=d.media[0];if(!m)return;
   $("hero").style.backgroundImage="url('"+(m.bannerImage||m.coverImage.extraLarge)+"')";
-  $("hero").innerHTML='<div class="tx"><div class="tags"><span class="tag">Trending now</span>'+(m.genres||[]).slice(0,3).map(function(g){return'<span class="tag">'+esc(g)+'</span>'}).join("")+'</div><h1>'+esc(title(m))+'</h1><p>'+esc(clean(m.description))+'</p><div><button class="btn" data-id="'+m.id+'">View series</button><button class="btn g" data-add="'+m.id+'">Add to watchlist</button></div></div>';
+  $("hero").innerHTML='<div class="tx"><div class="tags"><span class="tag">Trending now</span>'+(m.genres||[]).slice(0,3).map(function(g){return'<span class="tag">'+esc(g)+'</span>'}).join("")+'</div><h1>'+esc(title(m))+'</h1><p>'+esc(clean(m.description))+'</p><div><button class="btn" data-id="'+m.id+'">Watch Now</button><button class="btn g" data-add="'+m.id+'">Add to watchlist</button></div></div>';
   window._h=m}).catch(function(){fail($("hero"),hero)})}
-function recent(){api({p:1,s:["UPDATED_AT_DESC"],st:"RELEASING"}).then(function(d){$("recent").innerHTML=d.media.map(function(m){return card(m,1)}).join("")}).catch(function(){fail($("recent"),recent)})}
+function recent(){api({p:1,s:["UPDATED_AT_DESC"],st:"RELEASING"}).then(function(d){if(cms.eps.length)return;$("recent").innerHTML=d.media.map(function(m){return card(m,1)}).join("")}).catch(function(){fail($("recent"),recent)})}
 function hot(){api({p:1,s:["TRENDING_DESC"],st:"RELEASING"}).then(function(d){airing=d.media;$("hot").innerHTML=d.media.slice(0,5).map(function(m){return item(m,m.averageScore?m.averageScore+"%":"")}).join("");days()}).catch(function(){fail($("hot"),hot);fail($("sched"),hot)})}
 function days(){$("days").innerHTML=DN.map(function(n,i){return'<button data-day="'+i+'" aria-pressed="'+(i===cur)+'">'+n+'</button>'}).join("");
   var l=airing.filter(function(m){return m.nextAiringEpisode&&((new Date(m.nextAiringEpisode.airingAt*1000).getDay()+6)%7)===cur}).sort(function(a,b){return a.nextAiringEpisode.airingAt%86400-b.nextAiringEpisode.airingAt%86400});
@@ -167,18 +195,69 @@ function cat(reset){if(reset){page=1;$("cat").innerHTML=""}
 function openSeries(id){id=+id;var m=null;Object.keys(cache).forEach(function(k){cache[k].media.forEach(function(x){if(x.id===id)m=x})});
   if(!m){var w=wl.filter(function(x){return x.id===id})[0];if(!w)return;m={id:w.id,title:{romaji:w.t},coverImage:{large:w.c},genres:[],description:""}}
   var on=has(id),nx=m.nextAiringEpisode;
-  $("dc").innerHTML='<div class="poster" style="background-image:url(\''+esc(m.coverImage.large)+'\')"></div><div><h3>'+esc(title(m))+'</h3><div class="tags">'+(m.genres||[]).map(function(g){return'<span class="tag" style="border-color:var(--line);color:var(--mute)">'+esc(g)+'</span>'}).join("")+'</div><p>'+esc(clean(m.description))+'</p><small>'+(nx?"Next: EP "+nx.episode+" on "+esc(new Date(nx.airingAt*1000).toLocaleString([],{weekday:"short",hour:"2-digit",minute:"2-digit"})):"")+(m.averageScore?" · Score "+m.averageScore+"%":"")+'</small><div style="margin-top:16px"><button class="btn" id="wb">'+(on?"Remove from watchlist":"Add to watchlist")+'</button> '+(m.siteUrl?'<a class="ib" style="display:inline-block;margin-left:6px" target="_blank" rel="noopener" href="'+esc(m.siteUrl)+'">AniList page</a>':"")+'</div></div>';
+  $("dc").innerHTML='<div class="poster" style="background-image:url(\''+esc(m.coverImage.large)+'\')"></div><div><h3>'+esc(title(m))+'</h3><div class="tags">'+(m.genres||[]).map(function(g){return'<span class="tag" style="border-color:var(--line);color:var(--mute)">'+esc(g)+'</span>'}).join("")+'</div><p>'+esc(clean(m.description))+'</p><small>'+(nx?"Next: EP "+nx.episode+" on "+esc(new Date(nx.airingAt*1000).toLocaleString([],{weekday:"short",hour:"2-digit",minute:"2-digit"})):"")+(m.averageScore?" · Score "+m.averageScore+"%":"")+'</small>'+watch(m)+'<div style="margin-top:16px"><button class="btn" id="wb">'+(on?"Remove from watchlist":"Add to watchlist")+'</button> '+(m.siteUrl?'<a class="ib" style="display:inline-block;margin-left:6px" target="_blank" rel="noopener" href="'+esc(m.siteUrl)+'">AniList page</a>':"")+'</div></div>';
   $("wb").onclick=function(){toggle(m);$("dlg").close()};$("dlg").showModal()}
+/* ---- watching: official sources only ---- */
+function safe(u){return /^https:\/\//.test(u||"")?u:"#"}
+function ytId(u){var r=/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/.exec(u||"");return r?r[1]:null}
+function watch(m){var se=(m.streamingEpisodes||[]).slice(-12).reverse(),ex=(m.externalLinks||[]).filter(function(l){return l.type==="STREAMING"}),h='<div id="pl"></div>',ce=cms.eps.filter(function(e){return e.series_id===m.id}).sort(function(a,b){return b.number-a.number});
+  if(ce.length)h+='<div class="eps"><b>Watch on site</b>'+ce.slice(0,50).map(function(e){return'<button class="ep" data-play="'+esc(e.video_url)+'" style="width:100%;text-align:left;background:none;color:inherit;font:inherit"><span>EP '+e.number+(e.title?' · '+esc(e.title):'')+'</span><small>'+esc(e.quality||"HD")+'</small></button>'}).join("")+'</div>';
+  if(se.length)h+='<div class="eps"><b>Latest episodes</b>'+se.map(function(e){var y=ytId(e.url);return'<a class="ep" target="_blank" rel="noopener" href="'+esc(safe(e.url))+'"'+(y?' data-yt="'+y+'"':'')+'><span>'+esc(e.title)+'</span><small>'+esc(e.site)+(y?' · plays here':'')+'</small></a>'}).join("")+'</div>';
+  if(ex.length)h+='<div class="eps"><b>Official streams</b><div class="tags">'+ex.map(function(l){return'<a class="ib" target="_blank" rel="noopener" href="'+esc(safe(l.url))+'">'+esc(l.site)+'</a>'}).join("")+'</div></div>';
+  if(!se.length&&!ex.length&&!ce.length)h+='<p>No official stream links are listed for this series yet.</p>';
+  return h}
+$("dc").addEventListener("click",function(e){var a=e.target.closest("a[data-yt]");if(!a)return;e.preventDefault();
+  $("pl").innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+a.dataset.yt+'?autoplay=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Episode player"></iframe>';
+  $("pl").scrollIntoView({block:"nearest"})});
+/* ---- on-site episodes and admin ---- */
+var cms={series:[],eps:[]},isAdmin=false;
+function embed(u){u=safe(u);if(u==="#")return"";var y=ytId(u),v=/vimeo\.com\/(\d+)/.exec(u);
+  if(y)return'<iframe src="https://www.youtube-nocookie.com/embed/'+y+'?autoplay=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Episode player"></iframe>';
+  if(v)return'<iframe src="https://player.vimeo.com/video/'+v[1]+'?autoplay=1" allow="autoplay; fullscreen" allowfullscreen title="Episode player"></iframe>';
+  if(/\.(mp4|webm)(\?|$)/i.test(u))return'<video controls autoplay playsinline src="'+esc(u)+'"></video>';
+  return'<iframe src="'+esc(u)+'" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer" title="Episode player"></iframe>'}
+function findM(id){var m=null;Object.keys(cache).forEach(function(k){cache[k].media.forEach(function(x){if(x.id===id)m=x})});return m}
+function loadCms(){if(!sb)return;
+  Promise.all([sb.from("series").select("*"),sb.from("episodes").select("*").order("created_at",{ascending:false}).limit(300)]).then(function(r){
+    cms.series=r[0].data||[];cms.eps=r[1].data||[];
+    var media=cms.series.map(function(s){var le=cms.eps.filter(function(e){return e.series_id===s.id}).sort(function(a,b){return b.number-a.number})[0];
+      return{id:s.id,title:{romaji:s.title},coverImage:{large:s.cover,extraLarge:s.cover},bannerImage:s.banner,genres:s.genres||[],description:s.synopsis,episodes:le?le.number:0,_t:le?le.created_at:""}});
+    cache.cms={media:media};
+    var has=media.filter(function(m){return m.episodes}).sort(function(a,b){return a._t<b._t?1:-1});
+    if(has.length)$("recent").innerHTML=has.map(function(m){return card(m,1)}).join("");
+    adminRefresh()})}
+function checkAdmin(){if(!sb||!user){isAdmin=false;$("ad").hidden=true;return}
+  sb.from("admins").select("user_id").eq("user_id",user.id).then(function(r){isAdmin=!!(r.data&&r.data.length);$("ad").hidden=!isAdmin})}
+function adminRefresh(){$("asel").innerHTML=cms.series.map(function(s){return'<option value="'+s.id+'">'+esc(s.title)+'</option>'}).join("")||'<option value="">Add a series first</option>';
+  $("aeps").innerHTML=cms.eps.slice(0,10).map(function(e){var s=cms.series.filter(function(x){return x.id===e.series_id})[0];return'<div class="ep"><span>'+esc(s?s.title:e.series_id)+' · EP '+e.number+'</span><button class="ib" data-del="'+e.id+'">Delete</button></div>'}).join("")||'<div class="msg">No episodes yet.</div>'}
+function nextNum(){var n=cms.eps.filter(function(e){return e.series_id==+$("asel").value}).map(function(e){return e.number});return n.length?Math.max.apply(null,n)+1:1}
+$("ad").onclick=function(){adminRefresh();$("anum").value=nextNum();$("ddlg").showModal()};
+$("dcl").onclick=function(){$("ddlg").close()};
+$("asel").onchange=function(){$("anum").value=nextNum()};
+var at;$("asr").oninput=function(e){clearTimeout(at);var v=e.target.value.trim();at=setTimeout(function(){if(!v){$("ares").innerHTML="";return}
+  api({p:1,s:["SEARCH_MATCH"],q:v}).then(function(d){$("ares").innerHTML=d.media.slice(0,6).map(function(m){return'<div class="ep"><span>'+esc(title(m))+'</span><button class="ib" data-addser="'+m.id+'">Add</button></div>'}).join("")||'<div class="msg">No match.</div>'}).catch(function(){$("ares").innerHTML='<div class="msg">Search failed. Try again.</div>'})},350)};
+$("aform").onsubmit=function(e){e.preventDefault();var u=$("aurl").value.trim(),m=$("amsg");
+  if(!/^https:\/\//.test(u)){m.textContent="The video link must start with https://";return}
+  if(!$("asel").value){m.textContent="Add a series first.";return}
+  sb.from("episodes").insert({series_id:+$("asel").value,number:+$("anum").value,title:$("ati").value.trim()||null,video_url:u,quality:$("aq").value}).then(function(r){
+    if(r.error){m.textContent=r.error.message;return}
+    m.textContent="Published. It now shows under Recently updated.";$("aurl").value="";$("ati").value="";loadCms();setTimeout(function(){$("anum").value=nextNum()},600)})};
+document.addEventListener("click",function(e){var b=e.target.closest("[data-del],[data-addser]");if(!b||!sb)return;
+  if(b.dataset.del){sb.from("episodes").delete().eq("id",b.dataset.del).then(function(){loadCms()});return}
+  var m=findM(+b.dataset.addser);if(!m)return;var n=m.nextAiringEpisode,d=n?new Date(n.airingAt*1000):null;
+  sb.from("series").upsert({id:m.id,title:title(m),cover:m.coverImage.large,banner:m.bannerImage||null,synopsis:clean(m.description),genres:m.genres||[],air_day:d?(d.getDay()+6)%7:null,air_time:d?d.toTimeString().slice(0,5):null}).then(function(r){
+    $("amsg").textContent=r.error?r.error.message:title(m)+" added. Pick it below to publish an episode.";loadCms()})});
+$("dc").addEventListener("click",function(e){var b=e.target.closest("[data-play]");if(!b)return;$("pl").innerHTML=embed(b.dataset.play);$("pl").scrollIntoView({block:"nearest"})});
 /* ---- accounts ---- */
 var mode="in";
 function setMode(m){mode=m;$("at").textContent=m==="in"?"Sign in":"Create account";$("as").textContent=m==="in"?"Sign in":"Create account";$("sw").textContent=m==="in"?"New here? Create an account":"Have an account? Sign in";$("am").textContent=""}
-function authUI(){$("au").textContent=user?"Sign out":"Sign in"}
+function authUI(){$("au").textContent=user?"Sign out":"Sign in";checkAdmin()}
 function sync(){if(!sb||!user)return;sb.from("watchlist").select("media_id,title,cover").eq("user_id",user.id).then(function(r){
   var remote=(r.data||[]).map(function(x){return{id:x.media_id,t:x.title,c:x.cover}});
   wl.forEach(function(l){if(!remote.some(function(x){return x.id===l.id}))sb.from("watchlist").upsert({user_id:user.id,media_id:l.id,title:l.t,cover:l.c}).then(function(){})});
   var ids=remote.map(function(x){return x.id});wl=remote.concat(wl.filter(function(l){return ids.indexOf(l.id)<0}));saveLocal();wlr()})}
 function initAuth(){if(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY&&window.supabase){sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
-  sb.auth.getSession().then(function(r){user=r.data.session?r.data.session.user:null;authUI();sync()});
+  sb.auth.getSession().then(function(r){user=r.data.session?r.data.session.user:null;authUI();sync();loadCms()});
   sb.auth.onAuthStateChange(function(_e,s){user=s?s.user:null;authUI()})}}
 $("au").onclick=function(){if(user){sb.auth.signOut();user=null;authUI();return}setMode("in");$("adlg").showModal()};
 $("sw").onclick=function(){setMode(mode==="in"?"up":"in")};
