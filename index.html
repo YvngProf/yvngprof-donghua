@@ -100,6 +100,7 @@ dialog{max-height:88vh;overflow:auto}
 
 <main class="wrap" id="top">
 <div class="hero" id="hero"></div>
+<section id="hist" hidden><h2>Continue watching</h2><div class="row" id="hrow"></div></section>
 <section id="updates"><h2>Recently updated <small>Airing now</small></h2><div class="row" id="recent"></div></section>
 <section id="schedule"><h2>Schedule <small id="tz"></small></h2><div class="days" id="days"></div><div class="list" id="sched"></div></section>
 <section><h2>Hot this week</h2><div class="hot" id="hot"></div></section>
@@ -112,6 +113,20 @@ dialog{max-height:88vh;overflow:auto}
 <footer><div class="wrap">YvngProf Donghua is an independent guide. It does not host or store any video files. Series data and artwork come from AniList and belong to their respective owners.<br>© 2026 YvngProf Donghua. All rights reserved.</div></footer>
 
 <dialog id="dlg"><div class="dl" id="dc"></div></dialog>
+<div id="wv" hidden></div>
+<style>
+#wv{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto}
+.wb{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+.wp{background:#000;aspect-ratio:16/9;width:100%;max-width:1100px;margin:0 auto}
+.wp iframe,.wp video{width:100%;height:100%;border:0;display:block}
+.wi{max-width:1100px;margin:0 auto;padding:16px 16px 40px}
+.wi h3{font:800 22px/1.2 var(--hd);margin:0 0 8px}
+.wn{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.eg button{padding:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.eg button.on{background:var(--pri);color:var(--on);border-color:var(--pri);font-weight:800}
+.ib[disabled]{opacity:.4}
+</style>
 <dialog id="ddlg"><div class="auth">
 <h3>Admin</h3>
 <b>1. Add a series</b>
@@ -201,7 +216,7 @@ function openSeries(id){id=+id;var m=null;Object.keys(cache).forEach(function(k)
 function safe(u){return /^https:\/\//.test(u||"")?u:"#"}
 function ytId(u){var r=/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/.exec(u||"");return r?r[1]:null}
 function watch(m){var se=(m.streamingEpisodes||[]).slice(-12).reverse(),ex=(m.externalLinks||[]).filter(function(l){return l.type==="STREAMING"}),h='<div id="pl"></div>',ce=cms.eps.filter(function(e){return e.series_id===m.id}).sort(function(a,b){return b.number-a.number});
-  if(ce.length)h+='<div class="eps"><b>Watch on site</b>'+ce.slice(0,50).map(function(e){return'<button class="ep" data-play="'+esc(e.video_url)+'" style="width:100%;text-align:left;background:none;color:inherit;font:inherit"><span>EP '+e.number+(e.title?' · '+esc(e.title):'')+'</span><small>'+esc(e.quality||"HD")+'</small></button>'}).join("")+'</div>';
+  if(ce.length)h+='<div class="eps"><b>Watch on site</b>'+ce.slice(0,50).map(function(e){return'<button class="ep" data-w="'+m.id+'/'+e.number+'" style="width:100%;text-align:left;background:none;color:inherit;font:inherit"><span>EP '+e.number+(e.title?' · '+esc(e.title):'')+'</span><small>'+esc(e.quality||"HD")+'</small></button>'}).join("")+'</div>';
   if(se.length)h+='<div class="eps"><b>Latest episodes</b>'+se.map(function(e){var y=ytId(e.url);return'<a class="ep" target="_blank" rel="noopener" href="'+esc(safe(e.url))+'"'+(y?' data-yt="'+y+'"':'')+'><span>'+esc(e.title)+'</span><small>'+esc(e.site)+(y?' · plays here':'')+'</small></a>'}).join("")+'</div>';
   if(ex.length)h+='<div class="eps"><b>Official streams</b><div class="tags">'+ex.map(function(l){return'<a class="ib" target="_blank" rel="noopener" href="'+esc(safe(l.url))+'">'+esc(l.site)+'</a>'}).join("")+'</div></div>';
   if(!se.length&&!ex.length&&!ce.length)h+='<p>No official stream links are listed for this series yet.</p>';
@@ -225,7 +240,7 @@ function loadCms(){if(!sb)return;
     cache.cms={media:media};
     var has=media.filter(function(m){return m.episodes}).sort(function(a,b){return a._t<b._t?1:-1});
     if(has.length)$("recent").innerHTML=has.map(function(m){return card(m,1)}).join("");
-    adminRefresh()})}
+    adminRefresh();route()})}
 function checkAdmin(){if(!sb||!user){isAdmin=false;$("ad").hidden=true;return}
   sb.from("admins").select("user_id").eq("user_id",user.id).then(function(r){isAdmin=!!(r.data&&r.data.length);$("ad").hidden=!isAdmin})}
 function adminRefresh(){$("asel").innerHTML=cms.series.map(function(s){return'<option value="'+s.id+'">'+esc(s.title)+'</option>'}).join("")||'<option value="">Add a series first</option>';
@@ -248,6 +263,29 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-del]
   sb.from("series").upsert({id:m.id,title:title(m),cover:m.coverImage.large,banner:m.bannerImage||null,synopsis:clean(m.description),genres:m.genres||[],air_day:d?(d.getDay()+6)%7:null,air_time:d?d.toTimeString().slice(0,5):null}).then(function(r){
     $("amsg").textContent=r.error?r.error.message:title(m)+" added. Pick it below to publish an episode.";loadCms()})});
 $("dc").addEventListener("click",function(e){var b=e.target.closest("[data-play]");if(!b)return;$("pl").innerHTML=embed(b.dataset.play);$("pl").scrollIntoView({block:"nearest"})});
+/* ---- watch page ---- */
+function hist(){var h=[];try{h=JSON.parse(localStorage.getItem("hist")||"[]")}catch(e){}
+  $("hist").hidden=!h.length;$("hrow").innerHTML=h.map(function(x){return'<button class="card" data-w="'+x.id+'/'+x.n+'"><div class="poster" style="background-image:url(\''+esc(x.c)+'\')"><span class="badge">EP '+x.n+'</span></div><h3>'+esc(x.t)+'</h3></button>'}).join("")}
+function saveHist(s,n){var h=[];try{h=JSON.parse(localStorage.getItem("hist")||"[]")}catch(e){}
+  h=h.filter(function(x){return x.id!==s.id});h.unshift({id:s.id,n:n,t:s.title,c:s.cover});try{localStorage.setItem("hist",JSON.stringify(h.slice(0,20)))}catch(e){}}
+function route(){var r=/^#\/watch\/(\d+)\/(\d+)$/.exec(location.hash),w=$("wv");
+  if(!r){w.hidden=true;w.innerHTML="";document.body.style.overflow="";hist();return}
+  var id=+r[1],n=+r[2],s=cms.series.filter(function(x){return x.id===id})[0],
+  es=cms.eps.filter(function(x){return x.series_id===id}).sort(function(a,b){return a.number-b.number}),
+  e=es.filter(function(x){return x.number===n})[0];
+  w.hidden=false;document.body.style.overflow="hidden";w.dataset.sid=id;
+  if(!s||!e){w.innerHTML='<div class="wb"><button class="ib" data-back>← Back</button></div><div class="wi"><div class="empty">'+(cms.series.length?"This episode is not available.":"Loading episode...")+'</div></div>';return}
+  var i=es.indexOf(e),pv=es[i-1],nx=es[i+1];saveHist(s,n);
+  w.innerHTML='<div class="wb"><button class="ib" data-back>← Back</button><b>'+esc(s.title)+'</b></div><div class="wp">'+embed(e.video_url)+'</div><div class="wi"><h3>'+esc(s.title)+' · EP '+e.number+(e.title?' · '+esc(e.title):'')+'</h3><div class="tags"><span class="tag" style="border-color:var(--line);color:var(--mute)">'+esc(e.quality||"HD")+'</span>'+(s.genres||[]).slice(0,3).map(function(g){return'<span class="tag" style="border-color:var(--line);color:var(--mute)">'+esc(g)+'</span>'}).join("")+'</div>'+
+  '<div class="wn"><button class="ib" '+(pv?'data-w="'+id+'/'+pv.number+'"':'disabled')+'>← Previous</button><button class="ib" '+(nx?'data-w="'+id+'/'+nx.number+'"':'disabled')+'>Next →</button><button class="btn p" data-wl>'+(has(id)?"In watchlist":"Add to watchlist")+'</button></div>'+
+  '<h2 style="font-size:20px">All episodes</h2><div class="eg">'+es.map(function(x){return'<button data-w="'+id+'/'+x.number+'"'+(x.number===n?' class="on"':'')+'>'+x.number+'</button>'}).join("")+'</div>'+
+  '<p style="color:var(--mute);margin-top:18px">'+esc(s.synopsis||"")+'</p></div>';
+  w.scrollTop=0}
+window.addEventListener("hashchange",route);
+document.addEventListener("click",function(e){var b=e.target.closest("[data-w]");if(!b||b.disabled)return;if($("dlg").open)$("dlg").close();location.hash="#/watch/"+b.dataset.w});
+$("wv").addEventListener("click",function(e){var t=e.target.closest("[data-back],[data-wl]");if(!t)return;
+  if(t.hasAttribute("data-back")){location.hash="";return}
+  var m=findM(+$("wv").dataset.sid);if(m){toggle(m);t.textContent=has(m.id)?"In watchlist":"Add to watchlist"}});
 /* ---- accounts ---- */
 var mode="in";
 function setMode(m){mode=m;$("at").textContent=m==="in"?"Sign in":"Create account";$("as").textContent=m==="in"?"Sign in":"Create account";$("sw").textContent=m==="in"?"New here? Create an account":"Have an account? Sign in";$("am").textContent=""}
@@ -265,7 +303,7 @@ $("ac").onclick=function(){$("adlg").close()};
 $("af").onsubmit=function(e){e.preventDefault();var m=$("am");
   if(!sb){m.textContent="Accounts are not set up yet. Add your Supabase keys in the CONFIG block.";return}
   m.textContent="Working...";
-  var p=mode==="in"?sb.auth.signInWithPassword({email:$("em").value,password:$("pw").value}):sb.auth.signUp({email:$("em").value,password:$("pw").value});
+  var p=mode==="in"?sb.auth.signInWithPassword({email:$("em").value,password:$("pw").value}):sb.auth.signUp({email:$("em").value,password:$("pw").value,options:{emailRedirectTo:location.origin+location.pathname}});
   p.then(function(r){if(r.error){m.textContent=r.error.message;return}
     if(mode==="up"&&!r.data.session){m.textContent="Check your email to confirm your account, then sign in.";return}
     $("adlg").close();user=r.data.session.user;authUI();sync()})};
@@ -281,7 +319,7 @@ var tm;$("q").oninput=function(e){clearTimeout(tm);tm=setTimeout(function(){qs=e
 $("th").onclick=function(){var d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dark?"light":"dark"};
 $("tg").href=CONFIG.TELEGRAM;$("wa").href=CONFIG.WHATSAPP;
 $("tz").textContent="Times shown in your local time ("+Intl.DateTimeFormat().resolvedOptions().timeZone+")";
-loadLocal();wlr();chips();initAuth();hero();recent();hot();cat(1);
+loadLocal();wlr();chips();initAuth();hero();recent();hot();cat(1);hist();route();
 </script>
 </body>
 </html>
