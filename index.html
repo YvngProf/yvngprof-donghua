@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>YvngProf Donghua – Updates, schedule and series guide</title>
 <meta name="description" content="Track donghua releases, weekly schedules and series details with YvngProf Donghua.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23111318'/><text x='50' y='68' font-size='52' font-weight='800' text-anchor='middle' fill='%23c69b55' font-family='Arial'>YP</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%238b5cff'/><text x='50' y='68' font-size='52' font-weight='800' text-anchor='middle' fill='%23c8ff3d' font-family='Arial'>YP</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
 <style>
@@ -87,8 +87,8 @@ dialog{max-height:88vh;overflow:auto}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 <style>
-:root:not([data-theme="light"]){--bg:#111318;--surface:#1c2027;--ink:#f5f5f5;--mute:#9299a5;--line:#303640;--pri:#c69b55;--pop:#c69b55;--on:#111318;--onpop:#111318}
-:root[data-theme="light"]{--bg:#f3f4f6;--surface:#fff;--ink:#20242b;--mute:#66707c;--line:#d9dee5;--pri:#9a7135;--pop:#c69b55;--on:#fff;--onpop:#17191d}
+:root:not([data-theme="light"]){--bg:#0a0612;--surface:#150e24;--ink:#f4efff;--mute:#a79bc4;--line:#2a1d45;--pri:#9b74ff;--pop:#c8ff3d;--on:#12062e;--onpop:#1a2300}
+:root[data-theme="light"]{--bg:#f6f3ff;--surface:#fff;--ink:#1a1033;--mute:#675d85;--line:#ddd5f5;--pri:#6d2df0;--pop:#a8e000;--on:#fff;--onpop:#1a2300}
 h1{font:800 clamp(28px,4vw,40px)/1.1 var(--hd);margin:28px 0 16px}
 h1 small{font:500 14px var(--bd);color:var(--mute);display:block;margin-top:4px}
 header{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -149,7 +149,7 @@ body{padding-bottom:70px}
 <div class="hero" id="hero"></div>
 <div class="wrap">
 <section id="hist" hidden><div class="rh"><h2>Continue watching</h2></div><div class="row" id="hrow"></div></section>
-<section><div class="rh"><h2>Top Trending Donghua</h2></div><div class="row t10" id="top10"></div></section>
+<section><div class="rh"><h2>Top 10 Donghua Today</h2></div><div class="row t10" id="top10"></div></section>
 <section><div class="rh"><h2>Trending Donghua</h2><a href="#/donghua">View all</a></div><div class="row" id="trend"></div></section>
 <section id="updates"><div class="rh"><h2>Recently Updated Episodes</h2></div><div class="row" id="recent"></div></section>
 <section><div class="rh"><h2>Popular Donghua</h2><a href="#/discover">Discover</a></div><div class="row" id="pop"></div></section>
@@ -265,14 +265,14 @@ var VIEWS=["home","donghua","discover","schedule","mylist"],loaded={},lastV="",h
 var GEN=["Action","Adventure","Comedy","Drama","Fantasy","Horror","Mystery","Psychological","Romance","Sci-Fi","Slice of Life","Sports","Supernatural","Thriller"];
 var TAGS=["Cultivation","Xianxia","Xuanhuan","Wuxia","Martial Arts","genre:Fantasy"];
 function card(m,badge){var e=latest(m),sc=m.averageScore?" · ★ "+(m.averageScore/10).toFixed(1):"";return'<button class="card" data-id="'+m.id+'"><div class="poster" style="background-image:url(\''+esc(m.coverImage.large)+'\')">'+(badge&&e?'<span class="badge">EP '+e+'</span>':'')+'</div><h3>'+esc(title(m))+'</h3><span>'+esc((m.genres||[])[0]||"Donghua")+sc+'</span></button>'}
-function top(m,i){return'<button class="card t" data-id="'+m.id+'"><b class="num">'+(i+1)+'</b><div class="tp"><div class="poster" style="background-image:url(\''+esc(m.coverImage.large)+'\')"></div><h3>'+esc(title(m))+'</h3></div></button>'}
+function topCard(m,i){return'<button class="card t" data-id="'+m.id+'"><b class="num">'+(i+1)+'</b><div class="tp"><div class="poster" style="background-image:url(\''+esc(m.coverImage.large)+'\')"></div><h3>'+esc(title(m))+'</h3></div></button>'}
 function row(id,v,fn,n){api(v).then(function(d){var l=d.media.slice(0,n||24);$(id).innerHTML=l.length?(fn?l.map(fn):l.map(function(m){return card(m)})).join(""):'<div class="empty">Nothing here yet.</div>'}).catch(function(){fail($(id),function(){row(id,v,fn,n)})})}
 function hero(){api({p:1,s:["TRENDING_DESC"],st:"RELEASING"}).then(function(d){hs=d.media.slice(0,5);if(!hs.length){$("hero").innerHTML="";return}
-  $("hero").innerHTML=hs.map(function(m,i){var y=m.startDate&&m.startDate.year;return'<div class="sl'+(i?'':' on')+'" style="background-image:url(\''+esc(m.bannerImage||m.coverImage.extraLarge)+'\')"><div class="tx"><div class="tags"><span class="tag">Featured</span>'+(m.genres||[]).slice(0,3).map(function(g){return'<span class="tag">'+esc(g)+'</span>'}).join("")+'</div><h1>'+esc(title(m))+'</h1><div class="meta">'+[y,m.averageScore?"★ "+(m.averageScore/10).toFixed(1):"",latest(m)?"EP "+latest(m):""].filter(Boolean).join(" · ")+'</div><p>'+esc(clean(m.description))+'</p><div><button class="btn" data-id="'+m.id+'">View Details</button><button class="btn g" data-ladd="'+m.id+'">'+(has(m.id)?"✓ In My List":"+ My List")+'</button></div></div></div>'}).join("")+'<div class="dots">'+hs.map(function(_,i){return'<button data-hd="'+i+'" aria-label="Slide '+(i+1)+'"'+(i?'':' class="on"')+'></button>'}).join("")+'</div>';
+  $("hero").innerHTML=hs.map(function(m,i){var y=m.startDate&&m.startDate.year;return'<div class="sl'+(i?'':' on')+'" style="background-image:url(\''+esc(m.bannerImage||m.coverImage.extraLarge)+'\')"><div class="tx"><div class="tags"><span class="tag">Featured</span>'+(m.genres||[]).slice(0,3).map(function(g){return'<span class="tag">'+esc(g)+'</span>'}).join("")+'</div><h1>'+esc(title(m))+'</h1><div class="meta">'+[y,m.averageScore?"★ "+(m.averageScore/10).toFixed(1):"",latest(m)?"EP "+latest(m):""].filter(Boolean).join(" · ")+'</div><p>'+esc(clean(m.description))+'</p><div><button class="btn" data-id="'+m.id+'">Watch Now</button><button class="btn g" data-ladd="'+m.id+'">'+(has(m.id)?"✓ In My List":"+ My List")+'</button></div></div></div>'}).join("")+'<div class="dots">'+hs.map(function(_,i){return'<button data-hd="'+i+'" aria-label="Slide '+(i+1)+'"'+(i?'':' class="on"')+'></button>'}).join("")+'</div>';
   clearInterval(ht);ht=setInterval(function(){hgo(hi+1)},7000)}).catch(function(){fail($("hero"),hero)})}
 function hgo(i){hi=(i+hs.length)%hs.length;[].forEach.call(document.querySelectorAll("#hero .sl"),function(s,j){s.classList.toggle("on",j===hi)});[].forEach.call(document.querySelectorAll("#hero .dots button"),function(s,j){s.classList.toggle("on",j===hi)})}
 function recent(){api({p:1,s:["UPDATED_AT_DESC"],st:"RELEASING"}).then(function(d){if(cms.eps.length)return;$("recent").innerHTML=d.media.map(function(m){return card(m,1)}).join("")}).catch(function(){fail($("recent"),recent)})}
-function homeInit(){hero();row("top10",{p:1,s:["TRENDING_DESC"],st:"RELEASING"},top,10);row("trend",{p:1,s:["TRENDING_DESC"]});recent();row("pop",{p:1,s:["POPULARITY_DESC"]});row("newr",{p:1,s:["START_DATE_DESC"],st:"RELEASING"});row("soon",{p:1,s:["POPULARITY_DESC"],st:"NOT_YET_RELEASED"})}
+function homeInit(){hero();row("top10",{p:1,s:["TRENDING_DESC"],st:"RELEASING"},topCard,10);row("trend",{p:1,s:["TRENDING_DESC"]});recent();row("pop",{p:1,s:["POPULARITY_DESC"]});row("newr",{p:1,s:["START_DATE_DESC"],st:"RELEASING"});row("soon",{p:1,s:["POPULARITY_DESC"],st:"NOT_YET_RELEASED"})}
 function sched(){api({p:1,s:["TRENDING_DESC"],st:"RELEASING"}).then(function(d){airing=d.media;days()}).catch(function(){fail($("sched"),sched)})}
 function days(){$("days").innerHTML=DN.map(function(n,i){return'<button data-day="'+i+'" aria-pressed="'+(i===cur)+'">'+n+'</button>'}).join("");
   var l=airing.filter(function(m){return m.nextAiringEpisode&&((new Date(m.nextAiringEpisode.airingAt*1000).getDay()+6)%7)===cur}).sort(function(a,b){return a.nextAiringEpisode.airingAt-b.nextAiringEpisode.airingAt});
@@ -310,19 +310,9 @@ function openSeries(id){id=+id;var m=null;Object.keys(cache).forEach(function(k)
   $("dc").innerHTML='<div class="poster" style="background-image:url(\''+esc(m.coverImage.large)+'\')"></div><div><h3>'+esc(title(m))+'</h3><div class="tags">'+(m.genres||[]).map(function(g){return'<span class="tag" style="border-color:var(--line);color:var(--mute)">'+esc(g)+'</span>'}).join("")+'</div><p>'+esc(clean(m.description))+'</p><small>'+(nx?"Next: EP "+nx.episode+" on "+esc(new Date(nx.airingAt*1000).toLocaleString([],{weekday:"short",hour:"2-digit",minute:"2-digit"})):"")+(m.averageScore?" · Score "+m.averageScore+"%":"")+'</small>'+watch(m)+'<div style="margin-top:16px"><button class="btn" id="wb">'+(on?"Remove from watchlist":"Add to watchlist")+'</button> '+(m.siteUrl?'<a class="ib" style="display:inline-block;margin-left:6px" target="_blank" rel="noopener" href="'+esc(m.siteUrl)+'">AniList page</a>':"")+'</div></div>';
   $("wb").onclick=function(){toggle(m);$("dlg").close()};$("dlg").showModal()}
 /* ---- watching: official sources only ---- */
-function safe(u){return /^https:\/\//i.test(u||"")?u:"#"}
-function parsedUrl(u){try{var x=new URL(u);return x.protocol==="https:"?x:null}catch(e){return null}}
-function ytId(u){var x=parsedUrl(u);if(!x)return null;var h=x.hostname.toLowerCase(),p=x.pathname.split("/").filter(Boolean),id=null;
-  if(["youtu.be"].indexOf(h)>=0)id=p[0];
-  else if(["youtube.com","www.youtube.com","m.youtube.com","youtube-nocookie.com","www.youtube-nocookie.com"].indexOf(h)>=0){
-    if(x.pathname==="/watch")id=x.searchParams.get("v");
-    else if(["embed","shorts","live"].indexOf(p[0])>=0)id=p[1];
-  }
-  return id&&/^[\w-]{11}$/.test(id)?id:null}
-function vimeoId(u){var x=parsedUrl(u);if(!x||["vimeo.com","www.vimeo.com","player.vimeo.com"].indexOf(x.hostname.toLowerCase())<0)return null;
-  var m=x.pathname.match(/^\/(?:video\/)?(\d+)(?:\/|$)/);return m?m[1]:null}
-function isSupportedVideo(u){var x=parsedUrl(u);return !!(x&&(ytId(u)||vimeoId(u)||/\.(mp4|webm)$/i.test(x.pathname)))}
-function watch(m){var se=(m.streamingEpisodes||[]).slice(-12).reverse(),ex=(m.externalLinks||[]).filter(function(l){return l.type==="STREAMING"}),h='<div id="pl"></div>',ce=cms.eps.filter(function(e){return String(e.series_id)===String(m.id)}).sort(function(a,b){return b.number-a.number});
+function safe(u){return /^https:\/\//.test(u||"")?u:"#"}
+function ytId(u){var r=/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/.exec(u||"");return r?r[1]:null}
+function watch(m){var se=(m.streamingEpisodes||[]).slice(-12).reverse(),ex=(m.externalLinks||[]).filter(function(l){return l.type==="STREAMING"}),h='<div id="pl"></div>',ce=cms.eps.filter(function(e){return e.series_id===m.id}).sort(function(a,b){return b.number-a.number});
   if(ce.length)h+='<div class="eps"><b>Watch on site</b>'+ce.slice(0,50).map(function(e){return'<button class="ep" data-w="'+m.id+'/'+e.number+'" style="width:100%;text-align:left;background:none;color:inherit;font:inherit"><span>EP '+e.number+(e.title?' · '+esc(e.title):'')+'</span><small>'+esc(e.quality||"HD")+'</small></button>'}).join("")+'</div>';
   if(se.length)h+='<div class="eps"><b>Latest episodes</b>'+se.map(function(e){var y=ytId(e.url);return'<a class="ep" target="_blank" rel="noopener" href="'+esc(safe(e.url))+'"'+(y?' data-yt="'+y+'"':'')+'><span>'+esc(e.title)+'</span><small>'+esc(e.site)+(y?' · plays here':'')+'</small></a>'}).join("")+'</div>';
   if(ex.length)h+='<div class="eps"><b>Official streams</b><div class="tags">'+ex.map(function(l){return'<a class="ib" target="_blank" rel="noopener" href="'+esc(safe(l.url))+'">'+esc(l.site)+'</a>'}).join("")+'</div></div>';
@@ -332,45 +322,40 @@ $("dc").addEventListener("click",function(e){var a=e.target.closest("a[data-yt]"
   $("pl").innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+a.dataset.yt+'?autoplay=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Episode player"></iframe>';
   $("pl").scrollIntoView({block:"nearest"})});
 /* ---- on-site episodes and admin ---- */
-// Client-side admin checks improve UX only; enforce all writes/deletes with Supabase RLS policies.
 var cms={series:[],eps:[]},isAdmin=false;
-function embed(u){var x=parsedUrl(u);if(!x)return'<div class="empty">This video link is not valid. Please contact the site administrator.</div>';var y=ytId(u),v=vimeoId(u);
+function embed(u){u=safe(u);if(u==="#")return"";var y=ytId(u),v=/vimeo\.com\/(\d+)/.exec(u);
   if(y)return'<iframe src="https://www.youtube-nocookie.com/embed/'+y+'?autoplay=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Episode player"></iframe>';
-  if(v)return'<iframe src="https://player.vimeo.com/video/'+v+'?autoplay=1" allow="autoplay; fullscreen" allowfullscreen title="Episode player"></iframe>';
-  if(/\.(mp4|webm)$/i.test(x.pathname))return'<video controls autoplay playsinline src="'+esc(x.href)+'"></video>';
-  return'<div class="empty">This video host is not supported. Use YouTube, Vimeo, or a direct MP4/WebM video link.</div>'}
+  if(v)return'<iframe src="https://player.vimeo.com/video/'+v[1]+'?autoplay=1" allow="autoplay; fullscreen" allowfullscreen title="Episode player"></iframe>';
+  if(/\.(mp4|webm)(\?|$)/i.test(u))return'<video controls autoplay playsinline src="'+esc(u)+'"></video>';
+  return'<iframe src="'+esc(u)+'" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer" title="Episode player"></iframe>'}
 function findM(id){var m=null;Object.keys(cache).forEach(function(k){cache[k].media.forEach(function(x){if(x.id===id)m=x})});return m}
 function loadCms(){if(!sb)return;
-  Promise.all([sb.from("series").select("*"),sb.from("episodes").select("*").limit(300)]).then(function(r){
-    var errors=[r[0].error,r[1].error].filter(Boolean);
+  Promise.all([sb.from("series").select("*"),sb.from("episodes").select("*").order("created_at",{ascending:false}).limit(300)]).then(function(r){
     cms.series=r[0].data||[];cms.eps=r[1].data||[];
-    var media=cms.series.map(function(s){var le=cms.eps.filter(function(e){return String(e.series_id)===String(s.id)}).sort(function(a,b){return b.number-a.number})[0];
-      return{id:s.id,title:{romaji:s.title},coverImage:{large:s.cover,extraLarge:s.cover},bannerImage:s.banner,genres:s.genres||[],description:s.synopsis,episodes:le?le.number:0,_t:le?Number(le.number)||0:0}});
+    var media=cms.series.map(function(s){var le=cms.eps.filter(function(e){return e.series_id===s.id}).sort(function(a,b){return b.number-a.number})[0];
+      return{id:s.id,title:{romaji:s.title},coverImage:{large:s.cover,extraLarge:s.cover},bannerImage:s.banner,genres:s.genres||[],description:s.synopsis,episodes:le?le.number:0,_t:le?le.created_at:""}});
     cache.cms={media:media};
     var has=media.filter(function(m){return m.episodes}).sort(function(a,b){return a._t<b._t?1:-1});
     if(has.length)$("recent").innerHTML=has.map(function(m){return card(m,1)}).join("");
-    if(errors.length){var message="Database loading issue: "+errors.map(function(e){return e.message}).join(" · ");console.warn(message);$("amsg").textContent=message;if(!media.length&&!cms.eps.length)$("recent").innerHTML='<div class="empty">We could not load the site catalogue. Please try again later.</div>'}
-    adminRefresh();route()}).catch(function(err){console.error("Could not load site catalogue",err);$("amsg").textContent="Could not load site data: "+(err.message||"Unknown error")})}
+    adminRefresh();route()})}
 function checkAdmin(){if(!sb||!user){isAdmin=false;$("ad").hidden=true;return}
-  sb.from("admins").select("user_id").eq("user_id",user.id).then(function(r){isAdmin=!r.error&&!!(r.data&&r.data.length);$("ad").hidden=!isAdmin;if(r.error)console.warn("Admin role check failed",r.error)})}
+  sb.from("admins").select("user_id").eq("user_id",user.id).then(function(r){isAdmin=!!(r.data&&r.data.length);$("ad").hidden=!isAdmin})}
 function adminRefresh(){$("asel").innerHTML=cms.series.map(function(s){return'<option value="'+s.id+'">'+esc(s.title)+'</option>'}).join("")||'<option value="">Add a series first</option>';
-  $("aeps").innerHTML=cms.eps.slice(0,10).map(function(e){var s=cms.series.filter(function(x){return String(x.id)===String(e.series_id)})[0];return'<div class="ep"><span>'+esc(s?s.title:e.series_id)+' · EP '+e.number+'</span><button class="ib" data-del="'+e.id+'">Delete</button></div>'}).join("")||'<div class="msg">No episodes yet.</div>'}
+  $("aeps").innerHTML=cms.eps.slice(0,10).map(function(e){var s=cms.series.filter(function(x){return x.id===e.series_id})[0];return'<div class="ep"><span>'+esc(s?s.title:e.series_id)+' · EP '+e.number+'</span><button class="ib" data-del="'+e.id+'">Delete</button></div>'}).join("")||'<div class="msg">No episodes yet.</div>'}
 function nextNum(){var n=cms.eps.filter(function(e){return e.series_id==+$("asel").value}).map(function(e){return e.number});return n.length?Math.max.apply(null,n)+1:1}
-$("ad").onclick=function(){if(!isAdmin){$("ad").hidden=true;return}adminRefresh();$("anum").value=nextNum();$("ddlg").showModal()};
+$("ad").onclick=function(){adminRefresh();$("anum").value=nextNum();$("ddlg").showModal()};
 $("dcl").onclick=function(){$("ddlg").close()};
 $("asel").onchange=function(){$("anum").value=nextNum()};
-var at;$("asr").oninput=function(e){if(!isAdmin)return;clearTimeout(at);var v=e.target.value.trim();at=setTimeout(function(){if(!v){$("ares").innerHTML="";return}
+var at;$("asr").oninput=function(e){clearTimeout(at);var v=e.target.value.trim();at=setTimeout(function(){if(!v){$("ares").innerHTML="";return}
   api({p:1,s:["SEARCH_MATCH"],q:v}).then(function(d){$("ares").innerHTML=d.media.slice(0,6).map(function(m){return'<div class="ep"><span>'+esc(title(m))+'</span><button class="ib" data-addser="'+m.id+'">Add</button></div>'}).join("")||'<div class="msg">No match.</div>'}).catch(function(){$("ares").innerHTML='<div class="msg">Search failed. Try again.</div>'})},350)};
 $("aform").onsubmit=function(e){e.preventDefault();var u=$("aurl").value.trim(),m=$("amsg");
-  if(!isAdmin){m.textContent="You do not have permission to publish episodes.";return}
-  if(!isSupportedVideo(u)){m.textContent="Use a supported HTTPS video link: YouTube, Vimeo, or a direct .mp4/.webm file.";return}
+  if(!/^https:\/\//.test(u)){m.textContent="The video link must start with https://";return}
   if(!$("asel").value){m.textContent="Add a series first.";return}
   sb.from("episodes").insert({series_id:+$("asel").value,number:+$("anum").value,title:$("ati").value.trim()||null,video_url:u,quality:$("aq").value}).then(function(r){
     if(r.error){m.textContent=r.error.message;return}
     m.textContent="Published. It now shows under Recently updated.";$("aurl").value="";$("ati").value="";loadCms();setTimeout(function(){$("anum").value=nextNum()},600)})};
 document.addEventListener("click",function(e){var b=e.target.closest("[data-del],[data-addser]");if(!b||!sb)return;
-  if(!isAdmin){$("ad").hidden=true;return}
-  if(b.dataset.del){sb.from("episodes").delete().eq("id",b.dataset.del).then(function(r){if(r.error){$("amsg").textContent=r.error.message;return}loadCms()});return}
+  if(b.dataset.del){sb.from("episodes").delete().eq("id",b.dataset.del).then(function(){loadCms()});return}
   var m=findM(+b.dataset.addser);if(!m)return;var n=m.nextAiringEpisode,d=n?new Date(n.airingAt*1000):null;
   sb.from("series").upsert({id:m.id,title:title(m),cover:m.coverImage.large,banner:m.bannerImage||null,synopsis:clean(m.description),genres:m.genres||[],air_day:d?(d.getDay()+6)%7:null,air_time:d?d.toTimeString().slice(0,5):null}).then(function(r){
     $("amsg").textContent=r.error?r.error.message:title(m)+" added. Pick it below to publish an episode.";loadCms()})});
@@ -382,8 +367,8 @@ function saveHist(s,n){var h=[];try{h=JSON.parse(localStorage.getItem("hist")||"
   h=h.filter(function(x){return x.id!==s.id});h.unshift({id:s.id,n:n,t:s.title,c:s.cover});try{localStorage.setItem("hist",JSON.stringify(h.slice(0,20)))}catch(e){}}
 function route(){var r=/^#\/watch\/(\d+)\/(\d+)$/.exec(location.hash),w=$("wv");
   if(!r){w.hidden=true;w.innerHTML="";document.body.style.overflow="";hist();showView();return}
-  var id=+r[1],n=+r[2],s=cms.series.filter(function(x){return String(x.id)===String(id)})[0],
-  es=cms.eps.filter(function(x){return String(x.series_id)===String(id)}).sort(function(a,b){return a.number-b.number}),
+  var id=+r[1],n=+r[2],s=cms.series.filter(function(x){return x.id===id})[0],
+  es=cms.eps.filter(function(x){return x.series_id===id}).sort(function(a,b){return a.number-b.number}),
   e=es.filter(function(x){return x.number===n})[0];
   w.hidden=false;document.body.style.overflow="hidden";w.dataset.sid=id;
   if(!s||!e){w.innerHTML='<div class="wb"><button class="ib" data-back>← Back</button></div><div class="wi"><div class="empty">'+(cms.series.length?"This episode is not available.":"Loading episode...")+'</div></div>';return}
@@ -408,7 +393,7 @@ function sync(){if(!sb||!user)return;sb.from("watchlist").select("media_id,title
   var ids=remote.map(function(x){return x.id});wl=remote.concat(wl.filter(function(l){return ids.indexOf(l.id)<0}));saveLocal();wlr()})}
 function initAuth(){if(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY&&window.supabase){sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
   sb.auth.getSession().then(function(r){user=r.data.session?r.data.session.user:null;authUI();sync();loadCms()});
-  sb.auth.onAuthStateChange(function(_e,s){user=s?s.user:null;authUI();if(user)sync()})}}
+  sb.auth.onAuthStateChange(function(_e,s){user=s?s.user:null;authUI()})}}
 $("au").onclick=function(){if(user){sb.auth.signOut();user=null;authUI();return}setMode("in");$("adlg").showModal()};
 $("sw").onclick=function(){setMode(mode==="in"?"up":"in")};
 $("ac").onclick=function(){$("adlg").close()};
