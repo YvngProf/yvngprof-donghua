@@ -1,6 +1,9 @@
 name: Build series pages
 
 on:
+  push:
+    paths:
+      - ".github/workflows/build-pages.yml"
   schedule:
     - cron: "15 3 * * *"
   workflow_dispatch:
