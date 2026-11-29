@@ -303,14 +303,14 @@ var VIEWS=["home","donghua","discover","schedule","mylist"],loaded={},lastV="",h
 var GEN=["Action","Adventure","Comedy","Drama","Fantasy","Horror","Mystery","Psychological","Romance","Sci-Fi","Slice of Life","Sports","Supernatural","Thriller"];
 var TAGS=["Cultivation","Xianxia","Xuanhuan","Wuxia","Martial Arts","genre:Fantasy"];
 function card(m,badge){var e=latest(m),sc=m.averageScore?" · ★ "+(m.averageScore/10).toFixed(1):"";return'<button class="card" data-id="'+m.id+'"><div class="poster" style="background-image:url(\''+esc(m.coverImage.large)+'\')">'+(badge&&e?'<span class="badge">EP '+e+'</span>':'')+'</div><h3>'+esc(title(m))+'</h3><span>'+esc((m.genres||[])[0]||"Donghua")+sc+'</span></button>'}
-function top(m,i){return'<button class="card t" data-id="'+m.id+'"><b class="num">'+(i+1)+'</b><div class="tp"><div class="poster" style="background-image:url(\''+esc(m.coverImage.large)+'\')"></div><h3>'+esc(title(m))+'</h3></div></button>'}
+function topCard(m,i){return'<button class="card t" data-id="'+m.id+'"><b class="num">'+(i+1)+'</b><div class="tp"><div class="poster" style="background-image:url(\''+esc(m.coverImage.large)+'\')"></div><h3>'+esc(title(m))+'</h3></div></button>'}
 function row(id,v,fn,n){api(v).then(function(d){var l=d.media.slice(0,n||24);$(id).innerHTML=l.length?(fn?l.map(fn):l.map(function(m){return card(m)})).join(""):'<div class="empty">Nothing here yet.</div>'}).catch(function(){fail($(id),function(){row(id,v,fn,n)})})}
 function hero(){api({p:1,s:["TRENDING_DESC"],st:"RELEASING"}).then(function(d){hs=d.media.slice(0,5);if(!hs.length){$("hero").innerHTML="";return}
   $("hero").innerHTML=hs.map(function(m,i){var y=m.startDate&&m.startDate.year;return'<div class="sl'+(i?'':' on')+'" style="background-image:url(\''+esc(m.bannerImage||m.coverImage.extraLarge)+'\')"><div class="tx"><div class="tags"><span class="tag">Featured</span>'+(m.genres||[]).slice(0,3).map(function(g){return'<span class="tag">'+esc(g)+'</span>'}).join("")+'</div><h1>'+esc(title(m))+'</h1><div class="meta">'+[y,m.averageScore?"★ "+(m.averageScore/10).toFixed(1):"",latest(m)?"EP "+latest(m):""].filter(Boolean).join(" · ")+'</div><p>'+esc(clean(m.description))+'</p><div><button class="btn" data-id="'+m.id+'">Watch Now</button><button class="btn g" data-ladd="'+m.id+'">'+(has(m.id)?"✓ In My List":"+ My List")+'</button></div></div></div>'}).join("")+'<div class="dots">'+hs.map(function(_,i){return'<button data-hd="'+i+'" aria-label="Slide '+(i+1)+'"'+(i?'':' class="on"')+'></button>'}).join("")+'</div>';
   clearInterval(ht);ht=setInterval(function(){hgo(hi+1)},7000)}).catch(function(){fail($("hero"),hero)})}
 function hgo(i){hi=(i+hs.length)%hs.length;[].forEach.call(document.querySelectorAll("#hero .sl"),function(s,j){s.classList.toggle("on",j===hi)});[].forEach.call(document.querySelectorAll("#hero .dots button"),function(s,j){s.classList.toggle("on",j===hi)})}
 function recent(){api({p:1,s:["UPDATED_AT_DESC"],st:"RELEASING"}).then(function(d){if(cms.eps.length)return;$("recent").innerHTML=d.media.map(function(m){return card(m,1)}).join("")}).catch(function(){fail($("recent"),recent)})}
-function homeInit(){hero();row("top10",{p:1,s:["TRENDING_DESC"],st:"RELEASING"},top,10);row("trend",{p:1,s:["TRENDING_DESC"]});recent();row("pop",{p:1,s:["POPULARITY_DESC"]});row("newr",{p:1,s:["START_DATE_DESC"],st:"RELEASING"});row("soon",{p:1,s:["POPULARITY_DESC"],st:"NOT_YET_RELEASED"})}
+function homeInit(){hero();row("top10",{p:1,s:["TRENDING_DESC"],st:"RELEASING"},topCard,10);row("trend",{p:1,s:["TRENDING_DESC"]});recent();row("pop",{p:1,s:["POPULARITY_DESC"]});row("newr",{p:1,s:["START_DATE_DESC"],st:"RELEASING"});row("soon",{p:1,s:["POPULARITY_DESC"],st:"NOT_YET_RELEASED"})}
 function sched(){api({p:1,s:["TRENDING_DESC"],st:"RELEASING"}).then(function(d){airing=d.media;days()}).catch(function(){fail($("sched"),sched)})}
 function days(){$("days").innerHTML=DN.map(function(n,i){return'<button data-day="'+i+'" aria-pressed="'+(i===cur)+'">'+n+'</button>'}).join("");
   var l=airing.filter(function(m){return m.nextAiringEpisode&&((new Date(m.nextAiringEpisode.airingAt*1000).getDay()+6)%7)===cur}).sort(function(a,b){return a.nextAiringEpisode.airingAt-b.nextAiringEpisode.airingAt});
@@ -376,7 +376,7 @@ function renderCmsFallback(){
   targets.forEach(function(id){
     var el=$(id);
     if(el&&!el.querySelector(".card"))el.innerHTML=usable.slice(0,24).map(function(m,i){
-      return id==="top10"?top(m,i):card(m,1);
+      return id==="top10"?topCard(m,i):card(m,1);
     }).join("");
   });
   var heroEl=$("hero");
