@@ -3,8 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YvngProf Donghua – Updates, schedule and series guide</title>
-<meta name="description" content="Track donghua releases, weekly schedules and series details with YvngProf Donghua.">
+<title>YvngProf Donghua: Donghua Release Schedule, New Episodes and Series Guide</title>
+<meta name="description" content="Track new donghua episodes, weekly release schedules and series details. Browse hundreds of Chinese animation series with YvngProf Donghua.">
+<link rel="canonical" href="https://yvngprof.github.io/yvngprof-donghua/">
+<meta name="theme-color" content="#07100f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YvngProf Donghua">
+<meta property="og:title" content="YvngProf Donghua: Donghua Release Schedule, New Episodes and Series Guide">
+<meta property="og:description" content="Track new donghua episodes, weekly release schedules and series details.">
+<meta property="og:url" content="https://yvngprof.github.io/yvngprof-donghua/">
+<meta property="og:image" content="https://yvngprof.github.io/yvngprof-donghua/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"YvngProf Donghua","url":"https://yvngprof.github.io/yvngprof-donghua/"}</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%233ddc97'/><text x='50' y='68' font-size='52' font-weight='800' text-anchor='middle' fill='%2304130d' font-family='Arial'>YP</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
@@ -168,6 +178,9 @@ header{position:fixed;left:0;right:0;top:0;background:linear-gradient(rgba(6,12,
 .tabs a.on{background:#f3efe6;color:#0b1512}
 body{padding-bottom:100px}
 }
+
+/* hero text: stay inside the screen (box was full width but offset by 20px) */
+.sl .tx{width:auto;min-width:0}.hero p,.sl .tx h1{overflow-wrap:anywhere;min-width:0;max-width:100%}
 </style>
 </head>
 <body>
@@ -217,7 +230,7 @@ body{padding-bottom:100px}
 <div class="view wrap" id="v-mylist" hidden><h1>My List</h1><div class="grid" id="wl"></div></div>
 </main>
 
-<footer><div class="wrap">YvngProf Donghua is an independent guide. It does not host or store any video files. Series data and artwork come from AniList and belong to their respective owners.<br>© 2026 YvngProf Donghua. All rights reserved.</div></footer>
+<footer><div class="wrap">YvngProf Donghua is an independent guide. It does not host or store any video files. Series data and artwork come from AniList and belong to their respective owners.<br>© 2026 YvngProf Donghua. All rights reserved.<br><a href="schedule/" style="text-decoration:underline">Release schedule</a> · <a href="series/" style="text-decoration:underline">All series</a> · <a href="about.html" style="text-decoration:underline">About</a> · <a href="about.html#privacy" style="text-decoration:underline">Privacy</a> · <a href="about.html#copyright" style="text-decoration:underline">Copyright</a> · <a href="about.html#contact" style="text-decoration:underline">Contact</a></div></footer>
 
 <dialog id="dlg"><div class="dl" id="dc"></div></dialog>
 <div id="wv" hidden></div>
@@ -244,7 +257,7 @@ body{padding-bottom:100px}
 <select id="asel" class="ib" required></select>
 <input id="anum" type="number" min="1" placeholder="Episode number" required>
 <input id="ati" placeholder="Episode title (optional)">
-<input id="aurl" type="url" placeholder="Video link (YouTube, Vimeo, or direct .mp4)" required>
+<input id="aurl" type="url" placeholder="Video link (YouTube, Vimeo, Dailymotion, or direct .mp4)" required>
 <select id="aq" class="ib"><option>HD</option><option>4K</option><option>1080p</option></select>
 <button class="btn p" type="submit">Publish episode</button>
 <div class="msg" id="amsg" role="status">Only post videos you own or are licensed to show.</div>
@@ -399,9 +412,10 @@ $("dc").addEventListener("click",function(e){var a=e.target.closest("a[data-yt]"
   $("pl").scrollIntoView({block:"nearest"})});
 /* ---- on-site episodes and admin ---- */
 var cms={series:[],eps:[],sources:[]},isAdmin=false;
-function embed(u){u=safe(u);if(u==="#")return"";var y=ytId(u),v=/vimeo\.com\/(\d+)/.exec(u);
+function embed(u){u=safe(u);if(u==="#")return"";var y=ytId(u),v=/vimeo\.com\/(\d+)/.exec(u);var d=/(?:dailymotion\.com\/(?:video|embed\/video)\/|dai\.ly\/)([a-zA-Z0-9]+)/.exec(u);
   if(y)return'<iframe src="https://www.youtube-nocookie.com/embed/'+y+'?autoplay=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Episode player"></iframe>';
   if(v)return'<iframe src="https://player.vimeo.com/video/'+v[1]+'?autoplay=1" allow="autoplay; fullscreen" allowfullscreen title="Episode player"></iframe>';
+  if(d)return'<iframe src="https://www.dailymotion.com/embed/video/'+d[1]+'?autoplay=1" allow="autoplay; fullscreen" allowfullscreen title="Episode player"></iframe>';
   if(/\.(mp4|webm)(\?|$)/i.test(u))return'<video controls autoplay playsinline src="'+esc(u)+'"></video>';
   return'<iframe src="'+esc(u)+'" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer" title="Episode player"></iframe>'}
 function findM(id){var m=null;Object.keys(cache).forEach(function(k){cache[k].media.forEach(function(x){if(x.id===id)m=x})});return m}
