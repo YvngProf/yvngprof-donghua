@@ -244,10 +244,50 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function title(m){return m.title.english||m.title.romaji}
 function clean(h){return String(h||"No synopsis yet.").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim()}
 function latest(m){return m.nextAiringEpisode?m.nextAiringEpisode.episode-1:(m.episodes||"")}
-function api(v){var k=JSON.stringify(v);if(cache[k])return Promise.resolve(cache[k]);
-  return fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({query:Q,variables:v})})
-  .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
-  .then(function(j){if(j.errors)throw new Error(j.errors[0].message);cache[k]=j.data.Page;return j.data.Page})}
+function api(v){
+  var k=JSON.stringify(v);
+  if(cache[k])return Promise.resolve(cache[k]);
+
+  return fetch("https://graphql.anilist.co",{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "Accept":"application/json"
+    },
+    body:JSON.stringify({
+      query:Q,
+      variables:v
+    })
+  })
+  .then(function(r){
+    return r.text().then(function(body){
+      if(!r.ok){
+        throw new Error("AniList HTTP "+r.status+": "+body);
+      }
+      try{
+        return JSON.parse(body);
+      }catch(e){
+        throw new Error("Invalid AniList response: "+body);
+      }
+    });
+  })
+  .then(function(j){
+    if(j.errors){
+      throw new Error("AniList GraphQL: "+j.errors.map(function(e){
+        return e.message;
+      }).join(" | "));
+    }
+    if(!j.data||!j.data.Page){
+      throw new Error("AniList returned no catalogue data.");
+    }
+    cache[k]=j.data.Page;
+    return j.data.Page;
+  })
+  .catch(function(e){
+    console.error("Donghua catalogue error:",e);
+    throw e;
+  });
+}
 function fail(el,fn){el.innerHTML='<div class="empty">Could not load data. Check your connection and <button class="ib" id="rt">try again</button>.</div>';el.querySelector("button").onclick=fn}
 function item(m,r){return'<button class="item" data-id="'+m.id+'"><div class="mini" style="background-image:url(\''+esc(m.coverImage.large)+'\')"></div><div><b>'+esc(title(m))+'</b><small>'+(latest(m)?'Latest EP '+latest(m):'Airing')+'</small></div><span class="t">'+esc(r)+'</span></button>'}
 function store(m){return{id:m.id,t:title(m),c:m.coverImage.large}}
