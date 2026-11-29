@@ -238,6 +238,7 @@ var CONFIG={
 var GENRES=["All","Action","Fantasy","Adventure","Comedy","Romance","Sci-Fi","Mystery","Supernatural"];
 var DN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 var Q="query($p:Int,$s:[MediaSort],$q:String,$g:String,$st:MediaStatus,$y:Int,$t:[String],$sc:Int){Page(page:$p,perPage:24){pageInfo{hasNextPage total}media(type:ANIME,countryOfOrigin:CN,isAdult:false,sort:$s,search:$q,genre:$g,status:$st,seasonYear:$y,tag_in:$t,averageScore_greater:$sc){id title{romaji english}coverImage{large extraLarge}bannerImage genres description(asHtml:false)averageScore episodes status startDate{year} siteUrl streamingEpisodes{title url site}externalLinks{url site type}nextAiringEpisode{episode airingAt}}}}";
+var QF="query($p:Int,$s:[MediaSort],$q:String,$g:String,$st:MediaStatus,$y:Int,$t:[String],$sc:Int){Page(page:$p,perPage:24){pageInfo{hasNextPage total}media(type:ANIME,countryOfOrigin:CN,isAdult:false,sort:$s,search:$q,genre:$g,status:$st,seasonYear:$y,tag_in:$t,averageScore_greater:$sc){id title{romaji english}coverImage{large extraLarge}bannerImage genres description(asHtml:false)averageScore episodes status startDate{year} siteUrl nextAiringEpisode{episode airingAt}}}}";
 var $=function(i){return document.getElementById(i)};
 var cache={},wl=[],user=null,sb=null,cur=(new Date().getDay()+6)%7,gf="All",qs="",page=1,airing=[];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -247,48 +248,45 @@ function latest(m){return m.nextAiringEpisode?m.nextAiringEpisode.episode-1:(m.e
 function api(v){
   var k=JSON.stringify(v);
   if(cache[k])return Promise.resolve(cache[k]);
-
-  return fetch("https://graphql.anilist.co",{
-    method:"POST",
-    headers:{
-      "Content-Type":"application/json",
-      "Accept":"application/json"
-    },
-    body:JSON.stringify({
-      query:Q,
-      variables:v
-    })
-  })
-  .then(function(r){
-    return r.text().then(function(body){
-      if(!r.ok){
-        throw new Error("AniList HTTP "+r.status+": "+body);
-      }
-      try{
-        return JSON.parse(body);
-      }catch(e){
-        throw new Error("Invalid AniList response: "+body);
-      }
+  function send(query){
+    return fetch("https://graphql.anilist.co",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({query:query,variables:v})
+    }).then(function(r){
+      return r.text().then(function(body){
+        var j;
+        try{j=JSON.parse(body)}catch(e){
+          throw new Error("AniList returned an unreadable response (HTTP "+r.status+"). "+body.slice(0,220));
+        }
+        if(!r.ok)throw new Error("AniList HTTP "+r.status+": "+(j.errors&&j.errors[0]?j.errors[0].message:body.slice(0,220)));
+        if(j.errors&&j.errors.length)throw new Error(j.errors.map(function(x){return x.message}).join("; "));
+        if(!j.data||!j.data.Page)throw new Error("AniList did not return catalogue data.");
+        return j.data.Page;
+      });
     });
-  })
-  .then(function(j){
-    if(j.errors){
-      throw new Error("AniList GraphQL: "+j.errors.map(function(e){
-        return e.message;
-      }).join(" | "));
-    }
-    if(!j.data||!j.data.Page){
-      throw new Error("AniList returned no catalogue data.");
-    }
-    cache[k]=j.data.Page;
-    return j.data.Page;
-  })
-  .catch(function(e){
-    console.error("Donghua catalogue error:",e);
+  }
+  return send(Q).catch(function(firstError){
+    console.warn("Full AniList query failed; trying fallback query:",firstError.message);
+    return send(QF).catch(function(secondError){
+      window.lastDonghuaError="Primary query: "+firstError.message+" | Fallback query: "+secondError.message;
+      throw new Error(window.lastDonghuaError);
+    });
+  }).then(function(pageData){
+    cache[k]=pageData;
+    return pageData;
+  }).catch(function(e){
+    window.lastDonghuaError=e&&e.message?e.message:String(e);
+    console.error("YvngProf Donghua catalogue error:",window.lastDonghuaError);
     throw e;
   });
 }
-function fail(el,fn){el.innerHTML='<div class="empty">Could not load data. Check your connection and <button class="ib" id="rt">try again</button>.</div>';el.querySelector("button").onclick=fn}
+function fail(el,fn){
+  renderCmsFallback();
+  var msg=window.lastDonghuaError||"The catalogue service could not be reached. Please check your connection and retry.";
+  el.innerHTML='<div class="empty"><b>Catalogue temporarily unavailable.</b><br><span style="overflow-wrap:anywhere">'+esc(msg)+'</span><br><button class="ib" id="rt" type="button">Try again</button></div>';
+  var b=el.querySelector("button");if(b)b.onclick=fn;
+}
 function item(m,r){return'<button class="item" data-id="'+m.id+'"><div class="mini" style="background-image:url(\''+esc(m.coverImage.large)+'\')"></div><div><b>'+esc(title(m))+'</b><small>'+(latest(m)?'Latest EP '+latest(m):'Airing')+'</small></div><span class="t">'+esc(r)+'</span></button>'}
 function store(m){return{id:m.id,t:title(m),c:m.coverImage.large}}
 /* ---- watchlist ---- */
@@ -369,6 +367,21 @@ function embed(u){u=safe(u);if(u==="#")return"";var y=ytId(u),v=/vimeo\.com\/(\d
   if(/\.(mp4|webm)(\?|$)/i.test(u))return'<video controls autoplay playsinline src="'+esc(u)+'"></video>';
   return'<iframe src="'+esc(u)+'" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer" title="Episode player"></iframe>'}
 function findM(id){var m=null;Object.keys(cache).forEach(function(k){cache[k].media.forEach(function(x){if(x.id===id)m=x})});return m}
+function renderCmsFallback(){
+  var local=(cache.cms&&cache.cms.media?cache.cms.media:[]);
+  if(!local.length)return;
+  var usable=local.filter(function(m){return m.coverImage&&m.coverImage.large;});
+  if(!usable.length)return;
+  var targets=["top10","trend","pop","newr","soon"];
+  targets.forEach(function(id){
+    var el=$(id);
+    if(el&&!el.querySelector(".card"))el.innerHTML=usable.slice(0,24).map(function(m,i){
+      return id==="top10"?top(m,i):card(m,1);
+    }).join("");
+  });
+  var heroEl=$("hero");
+  if(heroEl&&!heroEl.querySelector(".sl"))heroEl.innerHTML='<div style="padding:24px"><h2>Explore the YvngProf Donghua catalogue</h2><div class="cards">'+usable.slice(0,5).map(function(m){return card(m,1)}).join("")+'</div></div>';
+}
 function loadCms(){if(!sb)return;
   Promise.all([
     sb.from("series").select("*"),
@@ -387,6 +400,7 @@ function loadCms(){if(!sb)return;
         episodes:le?le.number:0,_t:le?le.created_at:""};
     });
     cache.cms={media:media};
+    renderCmsFallback();
     var has=media.filter(function(m){return m.episodes}).sort(function(a,b){return a._t<b._t?1:-1});
     if(has.length)$("recent").innerHTML=has.map(function(m){return card(m,1)}).join("");
     if(errors.length){
@@ -498,7 +512,7 @@ function sync(){if(!sb||!user)return;sb.from("watchlist").select("media_id,title
   wl.forEach(function(l){if(!remote.some(function(x){return x.id===l.id}))sb.from("watchlist").upsert({user_id:user.id,media_id:l.id,title:l.t,cover:l.c}).then(function(){})});
   var ids=remote.map(function(x){return x.id});wl=remote.concat(wl.filter(function(l){return ids.indexOf(l.id)<0}));saveLocal();wlr()})}
 function initAuth(){if(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY&&window.supabase){sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
-  sb.auth.getSession().then(function(r){user=r.data.session?r.data.session.user:null;authUI();sync();loadCms()});
+  sb.auth.getSession().then(function(r){user=r.data.session?r.data.session.user:null;authUI();sync();loadCms()}).catch(function(e){console.warn("Supabase session error:",e.message);loadCms()});
   sb.auth.onAuthStateChange(function(_e,s){user=s?s.user:null;authUI()})}}
 $("au").onclick=function(){if(user){sb.auth.signOut();user=null;authUI();return}setMode("in");$("adlg").showModal()};
 $("sw").onclick=function(){setMode(mode==="in"?"up":"in")};
