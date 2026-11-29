@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - ".github/workflows/build-pages.yml"
+      - "scripts/build-pages.mjs"
+      - "scripts/build-episodes.mjs"
   schedule:
     - cron: "15 3 * * *"
   workflow_dispatch:
@@ -19,7 +21,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node scripts/build-pages.mjs
+      - name: Build series pages
+        run: node scripts/build-pages.mjs
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      - name: Build episode pages
+        run: node scripts/build-episodes.mjs
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
@@ -27,5 +35,5 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add series sitemap.xml
-          git diff --cached --quiet || (git commit -m "Update series pages" && git push)
+          git add -A series sitemap.xml watch sitemap-episodes.xml
+          git diff --cached --quiet || (git commit -m "Update series and episode pages" && git push)
