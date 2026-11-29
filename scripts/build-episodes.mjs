@@ -31,7 +31,6 @@ export function parseVideo(u) {
 }
 
 const CSS = ":root{--bg:#07100f;--sf:#0e1b1a;--ink:#eef6f3;--mute:#93a8a2;--line:#1d2f2c;--pri:#3ddc97;--on:#04130d;color-scheme:dark}" +
-  "@media(prefers-color-scheme:light){:root{--bg:#f2f8f6;--sf:#fff;--ink:#0d1f1b;--mute:#587069;--line:#d3e4de;--pri:#0e9f6e;--on:#fff;color-scheme:light}}" +
   "*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}" +
   ".w{max-width:980px;margin:0 auto;padding:16px}a{color:var(--pri)}nav{display:flex;justify-content:space-between;gap:12px;padding:6px 0 14px;font-weight:700}" +
   ".pl{aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}.pl iframe,.pl video{width:100%;height:100%;border:0;display:block}" +

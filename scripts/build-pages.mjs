@@ -38,8 +38,19 @@ const STATUS = {
   HIATUS: "On hiatus", CANCELLED: "Cancelled"
 };
 
-const CSS = ":root{--bg:#f6f3ff;--sf:#fff;--ink:#1a1033;--mute:#675d85;--line:#ddd5f5;--pri:#6d2df0;--on:#fff;color-scheme:light}" +
-  "@media(prefers-color-scheme:dark){:root{--bg:#120c24;--sf:#1c1436;--ink:#f1ecff;--mute:#a99fc9;--line:#33295a;--pri:#9b7bff;--on:#120c24;color-scheme:dark}}" +
+const NAV = '<nav><a href="' + SITE + '/">YvngProf Donghua</a><span><a href="' + SITE + '/schedule/">Schedule</a> · <a href="' + SITE + '/series/">All series</a></span></nav>\n';
+const FOOTLINKS = '<a href="' + SITE + '/about.html">About</a> · <a href="' + SITE + '/about.html#privacy">Privacy</a> · <a href="' + SITE + '/about.html#copyright">Copyright</a> · <a href="' + SITE + '/about.html#contact">Contact</a>';
+
+export function card(m) {
+  const img = (m.coverImage && (m.coverImage.large || m.coverImage.extraLarge)) || "";
+  const name = nameOf(m);
+  const note = m.nextAiringEpisode ? "Airing · EP " + (m.nextAiringEpisode.episode - 1) : (STATUS[m.status] || "");
+  return '<a class="c" href="' + SITE + "/series/" + slugOf(m) + '/" data-n="' + esc(name.toLowerCase()) + '">' +
+    (img ? '<img loading="lazy" width="104" height="156" src="' + esc(img) + '" alt="' + esc(name) + ' poster">' : "") +
+    esc(name) + "<small>" + esc(note) + "</small></a>";
+}
+
+const CSS = ":root{--bg:#07100f;--sf:#0e1b1a;--ink:#eef6f3;--mute:#93a8a2;--line:#1d2f2c;--pri:#3ddc97;--on:#04130d;color-scheme:dark}" +
   "*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}" +
   ".w{max-width:860px;margin:0 auto;padding:16px}a{color:var(--pri)}nav{display:flex;justify-content:space-between;gap:12px;padding:8px 0 16px;font-weight:700}" +
   ".hd{display:grid;grid-template-columns:130px 1fr;gap:16px;align-items:start}.hd img{width:130px;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:var(--line)}" +
@@ -49,6 +60,10 @@ const CSS = ":root{--bg:#f6f3ff;--sf:#fff;--ink:#1a1033;--mute:#675d85;--line:#d
   ".g{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}.g a{display:block;text-align:center;padding:10px 0;border:1px solid var(--line);border-radius:10px;background:var(--sf);text-decoration:none;font-weight:700}" +
   ".btn{display:inline-block;background:var(--pri);color:var(--on);padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:700;margin:4px 6px 4px 0}" +
   "ul.l{list-style:none;padding:0;margin:0;columns:2 260px;column-gap:24px}ul.l li{padding:4px 0;break-inside:avoid}footer{margin:32px 0 8px;color:var(--mute);font-size:13px}" +
+  ".dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 12px}.c{text-decoration:none;color:var(--ink);font-size:13px;font-weight:700;line-height:1.3}"+
+  ".c img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;background:var(--line);display:block;margin-bottom:6px}.c small{display:block;color:var(--mute);font-weight:400}"+
+  ".sc{list-style:none;padding:0;margin:0}.r{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.r img{width:48px;height:72px;object-fit:cover;border-radius:8px;background:var(--line);flex:none}.r b{display:block;line-height:1.3}.r a{text-decoration:none;color:var(--ink)}.r .t{margin-left:auto;text-align:right;font-size:13px;color:var(--mute);flex:none}"+
+  ".sr{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--sf);color:var(--ink);font:inherit;margin:8px 0 16px}"+
   "@media(max-width:520px){.hd{grid-template-columns:100px 1fr}.hd img{width:100px}h1{font-size:22px}}";
 
 function head({ title, desc, url, image, extra }) {
@@ -63,7 +78,7 @@ function head({ title, desc, url, image, extra }) {
     (extra || "") + "<style>" + CSS + "</style>\n</head>\n";
 }
 
-export function renderSeries(m, epNums) {
+export function renderSeries(m, epNums, related) {
   const name = nameOf(m);
   const url = SITE + "/series/" + slugOf(m) + "/";
   const synopsis = strip(m.description) || "Release schedule, episode list and where to watch " + name + ".";
@@ -88,7 +103,7 @@ export function renderSeries(m, epNums) {
   const streams = (m.externalLinks || []).filter(l => l.type === "STREAMING" && /^https:\/\//.test(l.url || ""));
   const eps = (epNums || []).slice().sort((a, b) => b - a);
 
-  let b = "<body>\n<div class=\"w\">\n<nav><a href=\"" + SITE + "/\">YvngProf Donghua</a><a href=\"" + SITE + "/series/\">All series</a></nav>\n";
+  let b = "<body>\n<div class=\"w\">\n" + NAV;
   b += '<div class="hd">' + (img ? '<img src="' + esc(img) + '" alt="' + esc(name) + ' poster" width="130" height="195">' : "<div></div>") +
     "<div><h1>" + esc(name) + "</h1><div class=\"m\">" + esc(status) + (year ? " · " + esc(year) : "") +
     (m.episodes ? " · " + esc(m.episodes) + " episodes" : "") + (m.averageScore ? " · Score " + esc(m.averageScore) + "%" : "") + "</div>" +
@@ -104,13 +119,14 @@ export function renderSeries(m, epNums) {
   b += "<h2>About " + esc(name) + "</h2>\n<p>" + esc(synopsis) + "</p>\n";
   if (eps.length) {
     b += "<h2>Watch on YvngProf Donghua</h2>\n<div class=\"g\">" +
-      eps.map(n => '<a href="' + SITE + "/#/watch/" + m.id + "/" + n + '">EP ' + n + "</a>").join("") + "</div>\n";
+      eps.map(n => '<a href="' + SITE + "/watch/" + m.id + "/" + n + '/">EP ' + n + "</a>").join("") + "</div>\n";
   }
   if (streams.length) {
     b += "<h2>Official streams</h2>\n<div>" +
       streams.map(l => '<a class="btn" target="_blank" rel="noopener nofollow" href="' + esc(l.url) + '">' + esc(l.site) + "</a>").join("") + "</div>\n";
   }
-  b += "<footer>YvngProf Donghua is an independent guide and does not host video files. Series data and artwork come from AniList and belong to their owners.</footer>\n</div>\n";
+  if (related && related.length) b += "<h2>You may also like</h2>\n<div class=\"dg\">" + related.map(card).join("") + "</div>\n";
+  b += "<footer>YvngProf Donghua is an independent guide and does not host video files. Series data and artwork come from AniList and belong to their owners.<br>" + FOOTLINKS + "</footer>\n</div>\n";
   if (nx) {
     b += '<script>(function(){var t=document.getElementById("nx");if(!t)return;var c=document.getElementById("cd"),at=+t.getAttribute("data-at")*1000;' +
       't.textContent=new Date(at).toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});' +
@@ -125,16 +141,39 @@ export function renderSeries(m, epNums) {
 
 export function renderDirectory(list) {
   const url = SITE + "/series/";
-  const sorted = list.slice().sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
-  const desc = "Browse " + sorted.length + " donghua (Chinese animation) series with release schedules, episode lists and where to watch.";
+  const desc = "Browse " + list.length + " donghua (Chinese animation) series with release schedules, episode lists and where to watch.";
+  const cards = list.map(card).join("");
   return head({ title: "All Donghua Series | YvngProf Donghua", desc: desc, url: url }) +
-    '<body>\n<div class="w">\n<nav><a href="' + SITE + '/">YvngProf Donghua</a></nav>\n<h1>All donghua series</h1>\n<p class="m">' + sorted.length + ' series</p>\n<ul class="l">' +
-    sorted.map(m => '<li><a href="' + SITE + "/series/" + slugOf(m) + '/">' + esc(nameOf(m)) + "</a></li>").join("") +
-    "</ul>\n</div>\n</body>\n</html>\n";
+    '<body>\n<div class="w">\n" + NAV + "<h1>All donghua series</h1>\n<p class="m">' + list.length + ' series, most popular first</p>\n' +
+    '<input class="sr" id="q" type="search" placeholder="Search series" aria-label="Search series">\n<div class="dg" id="dg">' + cards + "</div>\n</div>\n" +
+    '<script>(function(){var q=document.getElementById("q"),cs=[].slice.call(document.querySelectorAll("#dg .c"));' +
+    'q.addEventListener("input",function(){var v=q.value.trim().toLowerCase();cs.forEach(function(c){c.style.display=!v||c.getAttribute("data-n").indexOf(v)>-1?"":"none"})})})()</script>\n</body>\n</html>\n';
+}
+
+export function renderSchedule(list) {
+  const url = SITE + "/schedule/";
+  const up = list.filter(m => m.nextAiringEpisode).sort((a, b) => a.nextAiringEpisode.airingAt - b.nextAiringEpisode.airingAt);
+  const desc = "Donghua release schedule: when the next episode of " + up.length + " airing Chinese animation series comes out, with live countdowns in your local time.";
+  const rows = up.map(m => {
+    const nx = m.nextAiringEpisode;
+    const img = (m.coverImage && (m.coverImage.large || m.coverImage.extraLarge)) || "";
+    const utc = new Date(nx.airingAt * 1000).toUTCString().replace(/:\d\d GMT$/, " UTC");
+    return '<li class="r">' + (img ? '<img loading="lazy" width="48" height="72" src="' + esc(img) + '" alt="">' : "") +
+      '<div><a href="' + SITE + "/series/" + slugOf(m) + '/"><b>' + esc(nameOf(m)) + '</b></a><span class="m">Episode ' + esc(nx.episode) + "</span></div>" +
+      '<div class="t"><time data-at="' + esc(nx.airingAt) + '" datetime="' + new Date(nx.airingAt * 1000).toISOString() + '">' + esc(utc) + '</time><br><span class="cd"></span></div></li>';
+  }).join("");
+  const script = '<script>(function(){function f(s){var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return s<=0?"out now":"in "+(d?d+"d ":"")+h+"h "+m+"m"}' +
+    'var ts=[].slice.call(document.querySelectorAll("time[data-at]"));function u(){ts.forEach(function(t){var at=+t.getAttribute("data-at")*1000;' +
+    't.textContent=new Date(at).toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});' +
+    'var c=t.parentNode.querySelector(".cd");if(c)c.textContent=f(Math.floor((at-Date.now())/1000))})}u();setInterval(u,30000)})()</script>';
+  return head({ title: "Donghua Release Schedule: When New Episodes Air | YvngProf Donghua", desc: desc, url: url }) +
+    "<body>\n<div class=\"w\">\n" + NAV + "<h1>Donghua release schedule</h1>\n<p class=\"m\">Next episode times for " + up.length + " airing series, shown in your local time. Updated daily.</p>\n" +
+    (up.length ? '<ul class="sc">' + rows + "</ul>\n" : "<p>No upcoming episodes are listed right now. Check back soon.</p>\n") +
+    "<footer>Times come from AniList and can change. " + FOOTLINKS + "</footer>\n</div>\n" + script + "\n</body>\n</html>\n";
 }
 
 export function renderSitemap(list, today) {
-  const urls = [SITE + "/", SITE + "/series/"].concat(list.map(m => SITE + "/series/" + slugOf(m) + "/"));
+  const urls = [SITE + "/", SITE + "/series/", SITE + "/schedule/", SITE + "/about.html"].concat(list.map(m => SITE + "/series/" + slugOf(m) + "/"));
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     urls.map(u => "<url><loc>" + esc(u) + "</loc><lastmod>" + today + "</lastmod></url>").join("\n") + "\n</urlset>\n";
 }
@@ -200,11 +239,19 @@ async function main() {
   const list = [...byId.values()];
   fs.rmSync("series", { recursive: true, force: true });
   fs.mkdirSync("series", { recursive: true });
+  const order = new Map(list.map((m, i) => [m.id, i]));
+  const gen = new Map(list.map(m => [m.id, new Set(m.genres || [])]));
+  const relatedOf = m => list.filter(o => o.id !== m.id)
+    .map(o => ({ o: o, s: [...gen.get(o.id)].filter(g => gen.get(m.id).has(g)).length }))
+    .filter(x => x.s > 0).sort((a, b) => b.s - a.s || order.get(a.o.id) - order.get(b.o.id)).slice(0, 8).map(x => x.o);
   for (const m of list) {
     const dir = path.join("series", slugOf(m));
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, "index.html"), renderSeries(m, epMap.get(m.id)));
+    fs.writeFileSync(path.join(dir, "index.html"), renderSeries(m, epMap.get(m.id), relatedOf(m)));
   }
+  fs.rmSync("schedule", { recursive: true, force: true });
+  fs.mkdirSync("schedule", { recursive: true });
+  fs.writeFileSync(path.join("schedule", "index.html"), renderSchedule(list));
   fs.writeFileSync(path.join("series", "index.html"), renderDirectory(list));
   fs.writeFileSync("sitemap.xml", renderSitemap(list, new Date().toISOString().slice(0, 10)));
   console.log("Built", list.length, "series pages, directory and sitemap.");
