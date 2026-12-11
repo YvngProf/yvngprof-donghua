@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+@theme {
+  --font-heading: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+  --font-body: "Hanken Grotesk", "Segoe UI", sans-serif;
+}
+
+:root {
+  --bg: #f2f8f6;
+  --surface: #ffffff;
+  --ink: #0d1f1b;
+  --mute: #587069;
+  --line: #d3e4de;
+  --pri: #0e9f6e;
+  --pop: #0e9f6e;
+  --on: #ffffff;
+  --onpop: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #07100f;
+    --surface: #0e1b1a;
+    --ink: #eef6f3;
+    --mute: #93a8a2;
+    --line: #1d2f2c;
+    --pri: #3ddc97;
+    --pop: #3ddc97;
+    --on: #04130d;
+    --onpop: #04130d;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #07100f;
+  --surface: #0e1b1a;
+  --ink: #eef6f3;
+  --mute: #93a8a2;
+  --line: #1d2f2c;
+  --pri: #3ddc97;
+  --pop: #3ddc97;
+  --on: #04130d;
+  --onpop: #04130d;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (max-width: 700px) {
+  body {
+    padding-bottom: 100px;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--pop);
+  outline-offset: 2px;
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.top10-num {
+  font-family: var(--font-heading);
+  color: transparent;
+  -webkit-text-stroke: 2px var(--pop);
+}
